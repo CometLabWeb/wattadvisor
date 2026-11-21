@@ -33,7 +33,7 @@ WattAdvisor è uno strumento educativo e informativo.
 
 ## 🌐 Link al Progetto
 Puoi provare la versione live di WattAdvisor direttamente qui:  
-🔗 [https://cometlabweb.github.io/wattadvisor/](https://cometlabweb.github.io/wattadvisor/)
+🔗 [https://cometlabweb.github.io/wattadvisor/](https://wattadvisor.pages.dev/)
 
 ---
 
