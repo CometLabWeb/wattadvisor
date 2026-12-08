@@ -3,159 +3,442 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="WattAdvisor: stima dei consumi elettrici domestici e simulazione trasparente della bolletta.">
+<meta name="description" content="WattAdvisor: stima dei consumi elettrici domestici e simulazione trasparente della bolletta con indicazione chiara di imposte e tasse.">
 <meta name="referrer" content="no-referrer">
 <title>WattAdvisor | Analisi energetica domestica</title>
 <style>
-:root{--primary:#0d9488;--dark:#0f766e;--ink:#0f172a;--muted:#526174;--line:#dbe4ec;--paper:#fff;--soft:#f1f5f9;--amber:#b45309}
+:root{
+  --primary:#00d8e6;
+  --dark:#5eead4;
+  --ink:#e6f1ff;
+  --muted:#8fa8c8;
+  --line:#23426b;
+  --paper:#0d1628;
+  --soft:#12203a;
+  --amber:#fbbf24;
+  --neon-green:#2dd4bf
+}
 *{box-sizing:border-box}
-body{margin:0;padding:20px;font-family:Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:radial-gradient(at 15% 15%,rgba(13,148,136,.3),transparent 45%),radial-gradient(at 85% 85%,rgba(245,158,11,.2),transparent 45%),linear-gradient(135deg,#0b1120,#1e293b);min-height:100vh}
-.outer{max-width:1420px;margin:auto;padding:4px;border-radius:20px;background:linear-gradient(145deg,#334155,#0f172a);box-shadow:0 25px 50px #0008}
-.app{background:#fffffffa;border-radius:17px;padding:22px;position:relative;overflow:hidden}
-.app:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#2dd4bf,#0d9488,#d97706)}
+body{
+  margin:0;
+  padding:20px;
+  font-family:Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(at 50% -10%,rgba(0,229,255,.24),transparent 52%),
+    radial-gradient(at 15% 20%,rgba(0,216,230,.16),transparent 45%),
+    radial-gradient(at 85% 85%,rgba(45,212,191,.15),transparent 48%),
+    linear-gradient(180deg,#040812 0%,#071020 55%,#040812 100%);
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:-35% -15% -15% -15%;
+  pointer-events:none;
+  z-index:0;
+  transform-origin:50% 35%;
+  transform:perspective(900px) rotateX(62deg) translateY(6%);
+  background-image:
+    linear-gradient(to right,rgba(0,216,230,.14) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(45,212,191,.13) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 42%,#000 18%,transparent 78%);
+  mask-image:radial-gradient(ellipse 72% 62% at 50% 42%,#000 18%,transparent 78%)
+}
+body:after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:radial-gradient(circle at 50% 12%,rgba(0,229,255,.11),transparent 42%),
+             linear-gradient(180deg,rgba(4,8,18,.78) 0%,rgba(4,8,18,.15) 38%,rgba(4,8,18,.82) 100%)
+}
+.outer{
+  position:relative;
+  z-index:1;
+  max-width:1420px;
+  margin:auto;
+  padding:5px;
+  border-radius:21px;
+  background:linear-gradient(135deg,rgba(0,229,255,.78),rgba(13,25,48,.96) 36%,rgba(45,212,191,.68) 72%,rgba(0,229,255,.55));
+  box-shadow:0 30px 70px rgba(0,0,0,.85),0 0 42px rgba(0,229,255,.22),inset 0 0 1px rgba(255,255,255,.35)
+}
+.app{
+  background:linear-gradient(180deg,rgba(10,18,34,.98),rgba(7,13,25,.99));
+  border-radius:17px;
+  padding:22px;
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(103,232,249,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 28px rgba(0,216,230,.05)
+}
+.app:before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:4px;
+  background:linear-gradient(90deg,#00e5ff,#2dd4bf,#38bdf8,#f59e0b)
+}
 header{text-align:center;margin-bottom:20px}
-.badge{display:inline-block;color:var(--dark);background:#ccfbf1;padding:4px 12px;border-radius:30px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-h1{font-size:clamp(25px,4vw,34px);margin:8px 0 4px;letter-spacing:-.8px}
+.badge{
+  display:inline-block;
+  color:#67e8f9;
+  background:rgba(0,216,230,.12);
+  border:1px solid rgba(0,216,230,.35);
+  padding:4px 12px;
+  border-radius:30px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase
+}
+h1{
+  font-size:clamp(25px,4vw,34px);
+  margin:8px 0 4px;
+  letter-spacing:-.8px;
+  color:#f0f9ff;
+  text-shadow:0 0 18px rgba(0,216,230,.22)
+}
 .subtitle{color:var(--muted);margin:0;font-size:14px}
-.notice{background:#fffbeb;border:1px solid #fcd34d;border-left:5px solid #d97706;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5;margin:16px 0}
-.section{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
-.section h2{font-size:17px;margin:0 0 4px}
+.notice{
+  background:rgba(245,158,11,.10);
+  border:1px solid rgba(251,191,36,.32);
+  border-left:5px solid var(--amber);
+  padding:12px 14px;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.5;
+  margin:16px 0;
+  color:#fde68a
+}
+.notice strong{color:#fef3c7}
+.section{
+  margin-top:18px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+  background:linear-gradient(160deg,rgba(14,25,46,.95),rgba(9,16,30,.97));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 22px rgba(0,0,0,.28)
+}
+.section h2{font-size:17px;margin:0 0 4px;color:#e0f2fe}
 .section-intro{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.45}
-.advanced-tariff{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
-.advanced-tariff summary{cursor:pointer;font-weight:700;color:var(--dark);font-size:13px}
+.section-intro a{color:#38bdf8;text-decoration:none;border-bottom:1px dashed rgba(56,189,248,.45)}
+.section-intro a:hover{color:#7dd3fc}
+.advanced-tariff{
+  margin-top:14px;
+  padding:12px 14px;
+  border:1px solid rgba(0,216,230,.22);
+  border-radius:10px;
+  background:rgba(10,19,36,.85)
+}
+.advanced-tariff summary{
+  cursor:pointer;
+  font-weight:700;
+  color:#67e8f9;
+  font-size:13px
+}
 .advanced-tariff .section-intro{margin:10px 0}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.field{background:linear-gradient(135deg,#f8fafc,#f1f5f9);border:1px solid #dbe4ec;border-radius:9px;padding:9px 10px;min-width:0}
-.field label{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.45px;color:var(--dark);margin-bottom:5px}
-input,select{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
-input:focus,select:focus{outline:2px solid #5eead4;outline-offset:1px}
-small.help{display:block;color:#64748b;font-size:10px;margin-top:4px;line-height:1.3}
+.field{
+  background:linear-gradient(135deg,#0f1b31,#0b1426);
+  border:1px solid #1e3656;
+  border-radius:9px;
+  padding:9px 10px;
+  min-width:0
+}
+.field label{
+  display:block;
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.45px;
+  color:#67e8f9;
+  margin-bottom:5px
+}
+input,select{
+  width:100%;
+  padding:8px;
+  border:1px solid #264369;
+  border-radius:6px;
+  background:#070e1c;
+  color:#f0f9ff;
+  font:inherit;
+  font-size:13px
+}
+input:focus,select:focus{
+  outline:2px solid rgba(0,216,230,.65);
+  outline-offset:1px;
+  border-color:#00e5ff
+}
+small.help{display:block;color:#7d97b8;font-size:10px;margin-top:4px;line-height:1.3}
+small.app-warn{color:#fca5a5;margin-top:6px}
 .span2{grid-column:span 2}.span4{grid-column:span 4}
 .appliance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.appliance{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fbfdff}
-.appliance h3{font-size:13px;margin:0 0 8px}
+.appliance{
+  border:1px solid #1c3352;
+  border-radius:10px;
+  padding:11px;
+  background:linear-gradient(145deg,rgba(14,25,46,.9),rgba(9,16,30,.95))
+}
+.appliance.high-load{
+  border-color:rgba(248,113,113,.45);
+  background:linear-gradient(145deg,rgba(42,18,26,.92),rgba(13,17,32,.97))
+}
+.appliance-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+  flex-wrap:wrap
+}
+.appliance h3{
+  font-size:13px;
+  margin:0;
+  color:#e2e8f0;
+  display:flex;
+  align-items:center;
+  gap:7px
+}
+.high-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.35px;
+  text-transform:uppercase;
+  color:#fecaca;
+  background:rgba(239,68,68,.20);
+  border:1px solid rgba(248,113,113,.55)
+}
+.ordinary-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.35px;
+  text-transform:uppercase;
+  color:#99f6e4;
+  background:rgba(20,184,166,.15);
+  border:1px solid rgba(45,212,191,.42)
+}
+.top-load-box{
+  margin-top:12px;
+  padding:10px 13px;
+  border-radius:10px;
+  background:rgba(10,19,36,.86);
+  border:1px solid rgba(248,113,113,.32);
+  color:#fecaca;
+  font-size:12px;
+  line-height:1.45
+}
+.top-load-box strong{color:#fee2e2}
+.app-ico{
+  font-size:1.25em;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0
+}
 .appliance .pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.appliance label{font-size:9px;color:var(--muted);font-weight:700;display:block;margin-bottom:3px}
+.appliance label{font-size:9px;color:#8fa8c8;font-weight:700;display:block;margin-bottom:3px}
 .results{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
-.metric{padding:14px;border-radius:12px;background:#ecfdf5;border:1px solid #99f6e4}
-.metric span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:800;color:#0f766e}
-.metric strong{display:block;font-size:clamp(20px,3vw,27px);margin-top:5px;color:#0f766e}
-.metric small{font-size:10px;color:#475569}
+.metric{
+  padding:14px;
+  border-radius:12px;
+  background:linear-gradient(150deg,rgba(0,216,230,.15),rgba(13,24,44,.96));
+  border:1px solid rgba(0,229,255,.42);
+  box-shadow:0 0 22px rgba(0,216,230,.11)
+}
+.metric span{
+  display:block;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  font-weight:800;
+  color:#67e8f9
+}
+.metric strong{
+  display:block;
+  font-size:clamp(20px,3vw,27px);
+  margin-top:5px;
+  color:#5eead4;
+  text-shadow:0 0 14px rgba(45,212,191,.2)
+}
+.metric small{font-size:10px;color:#94a3b8}
 .breakdown{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-.breakdown th,.breakdown td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+.breakdown th,.breakdown td{
+  padding:9px 8px;
+  border-bottom:1px solid #192e4b;
+  text-align:right;
+  color:#dbeafe
+}
 .breakdown th:first-child,.breakdown td:first-child{text-align:left}
-.breakdown th{font-size:10px;text-transform:uppercase;color:var(--muted);background:#f8fafc}
-.total-row{font-weight:800;background:#f0fdfa}
+.breakdown th{
+  font-size:10px;
+  text-transform:uppercase;
+  color:#7dd3fc;
+  background:#0a1426
+}
+.total-row{
+  font-weight:800;
+  background:rgba(0,216,230,.12);
+  color:#a7f3d0
+}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-button{border:0;border-radius:8px;padding:10px 14px;font-weight:750;cursor:pointer;font-size:12px}
-.primary{background:var(--primary);color:white}.secondary{background:#e2e8f0;color:#0f172a}.amber{background:#b45309;color:white}
-button:hover{filter:brightness(.96)}
-.pill{padding:12px 14px;margin-top:16px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;font-size:12px;line-height:1.45;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.5}
+button{
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  font-weight:750;
+  cursor:pointer;
+  font-size:12px;
+  transition:filter .15s ease,transform .15s ease
+}
+.primary{
+  background:linear-gradient(135deg,#00c8dc,#0d9488);
+  color:#041018
+}
+.secondary{
+  background:#152540;
+  color:#e2e8f0;
+  border:1px solid #28456e
+}
+.amber{
+  background:linear-gradient(135deg,#f59e0b,#d97706);
+  color:#110b02
+}
+button:hover{filter:brightness(1.08)}
+.pill{
+  padding:12px 14px;
+  margin-top:16px;
+  border-radius:10px;
+  background:rgba(245,158,11,.10);
+  border:1px solid rgba(251,191,36,.32);
+  color:#fde68a;
+  font-size:12px;
+  line-height:1.45;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px
+}
+.footer{
+  margin-top:18px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.5
+}
 .hidden{display:none!important}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.appliance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.results{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){body{padding:8px}.app{padding:14px}.grid,.appliance-grid{grid-template-columns:1fr}.span2,.span4{grid-column:span 1}.results{grid-template-columns:1fr 1fr}.breakdown{font-size:11px}.breakdown th,.breakdown td{padding:7px 4px}.pill{align-items:flex-start;flex-direction:column}}
-@media print{body{background:#fff;padding:0}.outer{box-shadow:none;padding:0}.app{padding:0}.actions,.pill button{display:none}.section{break-inside:avoid}}
+@media print{body:before,body:after{display:none}body{background:#fff;padding:0;color:#000}.outer,.app,.section,.field,.appliance,.metric,.notice,.pill{box-shadow:none;background:#fff;color:#000;border-color:#ccc}.actions,.pill button{display:none}.section{break-inside:avoid}}
 </style>
 </head>
 <body>
 <div class="outer"><div class="app">
 <header>
- <span class="badge">Smart Energy Tools · versione 3.0 · riferimento ARERA 2026</span>
+ <span class="badge">Smart Energy Tools · versione 3.3</span>
  <h1>⚡ WattAdvisor</h1>
- <p class="subtitle">Stima i consumi domestici e simula il costo complessivo della fornitura elettrica.</p>
+ <p class="subtitle">Stima i consumi domestici e simula il costo della fornitura elettrica con indicazione chiara di imposte e tasse.</p>
 </header>
-<div class="notice"><strong>Trasparenza:</strong> i consumi degli apparecchi sono stime basate su potenze e abitudini medie, non misurazioni. La stima iniziale usa un riferimento ARERA ufficiale del IV trimestre 2026; non coincide necessariamente con la tua offerta. Per una simulazione personalizzata puoi inserire le voci della bolletta. I risultati non sostituiscono una fattura del venditore.</div>
+<div class="notice"><strong>Trasparenza su tasse e imposte:</strong> i consumi degli apparecchi sono stime basate su potenze e abitudini medie, non misurazioni. Per impostazione predefinita è attiva la <em>Stima semplice al netto di tasse</em> (`€/kWh`, senza accise né IVA; il valore iniziale 0,2400 €/kWh è un esempio indicativo al netto di imposte da adattare al proprio contratto); se vuoi ricostruire le singole voci al netto con aggiunta esplicita di accise e IVA, seleziona <em>Calcolo dettagliato</em>. Il Canone TV resta sempre separato perché non è un costo dell'energia.</div>
 
 <section class="section">
-<h2>1. Profilo dell'utenza</h2><p class="section-intro">Questi dati incidono sulle quote fisse, sulla quota potenza e su alcune componenti della bolletta.</p>
+<h2>1. Profilo dell'utenza</h2><p class="section-intro">Imposta tipo di abitazione, potenza impegnata, eventuale autoconsumo fotovoltaico e altri costi ricorrenti al netto di IVA. Lascia vuoti i campi di confronto con la bolletta finché non vuoi confrontare un dato annuo certo.</p>
 <div class="grid">
- <div class="field"><label for="resident">Tipo di abitazione</label><select id="resident"><option value="1" selected>Domestico residente</option><option value="0">Domestico non residente</option></select><small class="help">La distinzione può modificare alcune quote.</small></div>
+ <div class="field"><label for="resident">Tipo di abitazione</label><select id="resident"><option value="1" selected>Domestico residente</option><option value="0">Domestico non residente</option></select><small class="help">La distinzione può modificare alcune quote (es. quota fissa oneri).</small></div>
  <div class="field"><label for="power">Potenza impegnata (kW)</label><select id="power"><option>1.5</option><option selected>3</option><option>4.5</option><option>6</option><option>10</option><option>15</option></select></div>
  <div class="field"><label for="actualKwh">Consumo da bolletta (kWh/anno)</label><input id="actualKwh" type="number" min="0" max="100000" step="1" placeholder="Facoltativo"><small class="help">Se compilato, consente il confronto con la stima degli apparecchi.</small></div>
- <div class="field"><label for="actualBill">Spesa bollette annua (€)</label><input id="actualBill" type="number" min="0" max="100000" step=".01" placeholder="Facoltativo"><small class="help">Inserisci il totale annuo, escluso il canone TV se vuoi confrontare la sola fornitura.</small></div>
+ <div class="field"><label for="actualBill">Spesa bollette annua (€, incl. tasse)</label><input id="actualBill" type="number" min="0" max="100000" step=".01" placeholder="Facoltativo"><small class="help">Inserisci il totale annuo comprensivo di imposte, escluso il canone TV se vuoi confrontare la sola fornitura.</small></div>
  <div class="field"><label for="solar">Fotovoltaico: autoconsumo (%)</label><input id="solar" type="number" min="0" max="100" value="0" step="1"><small class="help">Quota dei consumi coperta direttamente dal fotovoltaico.</small></div>
- <div class="field"><label for="otherMonthly">Altri costi mensili (€)</label><input id="otherMonthly" type="number" min="0" max="500" value="0" step=".01"><small class="help">Solo eventuali voci ricorrenti non già conteggiate.</small></div>
+ <div class="field"><label for="otherMonthly">Altri costi mensili (€/mese, no IVA)</label><input id="otherMonthly" type="number" min="0" max="500" value="0" step=".01"><small class="help">Solo eventuali voci ricorrenti non già conteggiate (attive in calcolo dettagliato, incluse nella base imponibile IVA).</small></div>
 </div>
 </section>
 
 <section class="section">
-<h2>2. Elettrodomestici e abitudini</h2><p class="section-intro">Modifica quantità, ore e frequenza. I valori sono stime iniziali modificabili: quando possibile usa il consumo in kWh/anno dell'etichetta o i kWh per ciclo del tuo apparecchio.</p>
+<h2>2. Elettrodomestici e abitudini</h2><p class="section-intro">Modifica quantità, ore e frequenza in base alle tue abitudini reali (senza legarti a bollette con soglie o promozioni particolari). Gli apparecchi con <strong>Alto consumo</strong> sono carichi energivori o ad alto assorbimento da controllare per primi; gli altri hanno badge <strong>Carico ordinario</strong> (ma consumi continui come il frigorifero possono comunque pesare sul totale annuo).</p>
 <div class="appliance-grid">
- <div class="appliance"><h3>❄️ Frigorifero</h3><div class="pair"><div><label>Consumo annuo (kWh)</label><input id="fridge" type="number" min="0" value="250"></div><div><label>Numero</label><input id="fridgeN" type="number" min="0" value="1"></div></div></div>
- <div class="appliance"><h3>🧊 Congelatore</h3><div class="pair"><div><label>Consumo annuo (kWh)</label><input id="freezer" type="number" min="0" value="420"></div><div><label>Numero</label><input id="freezerN" type="number" min="0" value="0"></div></div></div>
- <div class="appliance"><h3>👕 Lavatrice</h3><div class="pair"><div><label>Cicli a settimana</label><input id="washN" type="number" min="0" value="3" step=".5"></div><div><label>kWh per ciclo</label><input id="washKwh" type="number" min="0" value=".7" step=".05"></div></div></div>
- <div class="appliance"><h3>🍽️ Lavastoviglie</h3><div class="pair"><div><label>Cicli a settimana</label><input id="dishN" type="number" min="0" value="4" step=".5"></div><div><label>kWh per ciclo</label><input id="dishKwh" type="number" min="0" value=".9" step=".05"></div></div></div>
- <div class="appliance"><h3>🌀 Asciugatrice</h3><div class="pair"><div><label>Cicli a settimana</label><input id="dryerN" type="number" min="0" value="2" step=".5"></div><div><label>kWh per ciclo</label><input id="dryerKwh" type="number" min="0" value="2.2" step=".1"></div></div></div>
- <div class="appliance"><h3>🌤️ Condizionatore</h3><div class="pair"><div><label>Ore al giorno in stagione</label><input id="acHours" type="number" min="0" max="24" value="3" step=".5"></div><div><label>Potenza media (kW)</label><input id="acPower" type="number" min="0" value=".8" step=".1"></div><div><label>Giorni all'anno</label><input id="acDays" type="number" min="0" max="365" value="90"></div><div><label>Numero</label><input id="acN" type="number" min="0" value="1"></div></div></div>
- <div class="appliance"><h3>🔥 Forno elettrico</h3><div class="pair"><div><label>Utilizzi a settimana</label><input id="ovenN" type="number" min="0" value="3"></div><div><label>kWh per utilizzo</label><input id="ovenKwh" type="number" min="0" value="1.2" step=".1"></div></div></div>
- <div class="appliance"><h3>🍲 Microonde</h3><div class="pair"><div><label>Utilizzi a settimana</label><input id="microN" type="number" min="0" value="5"></div><div><label>kWh per utilizzo</label><input id="microKwh" type="number" min="0" value=".15" step=".01"></div></div></div>
- <div class="appliance"><h3>📺 Televisori</h3><div class="pair"><div><label>Ore al giorno (per TV)</label><input id="tvHours" type="number" min="0" max="24" value="4" step=".5"></div><div><label>Potenza media (W)</label><input id="tvW" type="number" min="0" value="90"></div><div><label>Numero TV</label><input id="tvN" type="number" min="0" value="2"></div></div></div>
- <div class="appliance"><h3>💻 Computer</h3><div class="pair"><div><label>Ore al giorno</label><input id="pcHours" type="number" min="0" max="24" value="3" step=".5"></div><div><label>Potenza media (W)</label><input id="pcW" type="number" min="0" value="120"></div><div><label>Numero</label><input id="pcN" type="number" min="0" value="1"></div></div></div>
- <div class="appliance"><h3>📡 Modem / router</h3><div class="pair"><div><label>Potenza (W)</label><input id="routerW" type="number" min="0" value="12"></div><div><label>Ore al giorno</label><input id="routerHours" type="number" min="0" max="24" value="24"></div><div><label>Numero</label><input id="routerN" type="number" min="0" value="1"></div></div></div>
- <div class="appliance"><h3>🔌 Stand-by</h3><div class="pair"><div><label>Dispositivi</label><input id="standbyN" type="number" min="0" value="10"></div><div><label>W medi ciascuno</label><input id="standbyW" type="number" min="0" value="1" step=".5"></div><div><label>Ore al giorno</label><input id="standbyHours" type="number" min="0" max="24" value="24"></div></div></div>
- <div class="appliance"><h3>💡 Illuminazione</h3><div class="pair"><div><label>Lampadine non LED</label><input id="bulbN" type="number" min="0" value="3"></div><div><label>Potenza (W)</label><input id="bulbW" type="number" min="0" value="40"></div><div><label>Ore al giorno</label><input id="bulbHours" type="number" min="0" max="24" value="3"></div><div><label>Lampadine LED (numero)</label><input id="ledN" type="number" min="0" value="8"></div><div><label>Potenza LED (W)</label><input id="ledW" type="number" min="0" value="9"></div><div><label>Ore al giorno LED</label><input id="ledHours" type="number" min="0" max="24" value="4"></div></div></div>
- <div class="appliance"><h3>☕ Macchina del caffè</h3><div class="pair"><div><label>Utilizzi a settimana</label><input id="coffeeN" type="number" min="0" value="14"></div><div><label>kWh per utilizzo</label><input id="coffeeKwh" type="number" min="0" value=".06" step=".01"></div></div></div>
- <div class="appliance"><h3>👔 Ferro da stiro</h3><div class="pair"><div><label>Ore a settimana</label><input id="ironHours" type="number" min="0" value="1" step=".5"></div><div><label>Potenza media (kW)</label><input id="ironPower" type="number" min="0" value="1.2" step=".1"></div></div></div>
- <div class="appliance"><h3>🚿 Scaldabagno elettrico</h3><div class="pair"><div><label>Ore equivalenti al giorno</label><input id="waterHours" type="number" min="0" max="24" value="2" step=".5"></div><div><label>Potenza (kW)</label><input id="waterPower" type="number" min="0" value="1.2" step=".1"></div></div></div>
- <div class="appliance"><h3>🍳 Piano a induzione</h3><div class="pair"><div><label>Ore equivalenti al giorno</label><input id="indHours" type="number" min="0" max="24" value="1" step=".25"></div><div><label>Potenza media (kW)</label><input id="indPower" type="number" min="0" value="1.1" step=".1"></div></div></div>
- <div class="appliance"><h3>🫖 Bollitore elettrico</h3><div class="pair"><div><label>Utilizzi a settimana</label><input id="kettleN" type="number" min="0" value="10"></div><div><label>kWh per utilizzo</label><input id="kettleKwh" type="number" min="0" value=".10" step=".01"></div></div></div>
- <div class="appliance"><h3>💨 Asciugacapelli</h3><div class="pair"><div><label>Ore a settimana</label><input id="hairHours" type="number" min="0" value="1.5" step=".5"></div><div><label>Potenza media (kW)</label><input id="hairPower" type="number" min="0" value="1.6" step=".1"></div></div></div>
- <div class="appliance"><h3>🧹 Aspirapolvere</h3><div class="pair"><div><label>Utilizzi a settimana</label><input id="vacN" type="number" min="0" value="2"></div><div><label>Ore per utilizzo</label><input id="vacHours" type="number" min="0" value=".5" step=".25"></div><div><label>Potenza (kW)</label><input id="vacPower" type="number" min="0" value=".7" step=".1"></div></div></div>
- <div class="appliance"><h3>🤖 Robot aspirapolvere</h3><div class="pair"><div><label>Cicli a settimana</label><input id="robotN" type="number" min="0" value="5"></div><div><label>kWh per ciclo completo</label><input id="robotKwh" type="number" min="0" value=".04" step=".01"></div></div></div>
- <div class="appliance"><h3>🌫️ Deumidificatore</h3><div class="pair"><div><label>Ore al giorno</label><input id="dehumHours" type="number" min="0" max="24" value="2" step=".5"></div><div><label>Potenza media (kW)</label><input id="dehumPower" type="number" min="0" value=".25" step=".05"></div><div><label>Giorni all'anno</label><input id="dehumDays" type="number" min="0" max="365" value="90"></div></div></div>
- <div class="appliance"><h3>🔥 Stufa elettrica</h3><div class="pair"><div><label>Ore al giorno in stagione</label><input id="heaterHours" type="number" min="0" max="24" value="1" step=".5"></div><div><label>Potenza media (kW)</label><input id="heaterPower" type="number" min="0" value="2" step=".1"></div><div><label>Giorni all'anno</label><input id="heaterDays" type="number" min="0" max="365" value="60"></div></div></div>
- <div class="appliance"><h3>🎮 Console videogiochi</h3><div class="pair"><div><label>Ore al giorno</label><input id="consoleHours" type="number" min="0" max="24" value="2" step=".5"></div><div><label>Potenza media (W)</label><input id="consoleW" type="number" min="0" value="150"></div><div><label>Numero</label><input id="consoleN" type="number" min="0" value="1"></div></div></div>
- <div class="appliance"><h3>🖥️ Monitor aggiuntivi</h3><div class="pair"><div><label>Ore al giorno</label><input id="monitorHours" type="number" min="0" max="24" value="4" step=".5"></div><div><label>Potenza media (W)</label><input id="monitorW" type="number" min="0" value="35"></div><div><label>Numero</label><input id="monitorN" type="number" min="0" value="1"></div></div></div>
- <div class="appliance"><h3>🌀 Cappa aspirante</h3><div class="pair"><div><label>Ore a settimana</label><input id="hoodHours" type="number" min="0" value="3" step=".5"></div><div><label>Potenza media (W)</label><input id="hoodW" type="number" min="0" value="100"></div></div></div>
- <div class="appliance"><h3>➕ Altri apparecchi</h3><div class="pair"><div><label>Consumo annuo totale (kWh)</label><input id="otherKwh" type="number" min="0" value="100"></div></div><small class="help">Inserisci qui piccoli elettrodomestici e dispositivi non elencati, evitando doppioni con le voci sopra.</small></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">❄️</span>Frigorifero</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Consumo annuo (kWh)</label><input id="fridge" type="number" min="0" value="250"></div><div><label>Numero</label><input id="fridgeN" type="number" min="0" value="1"></div></div></div>
+ <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🧊</span>Congelatore</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Consumo annuo (kWh)</label><input id="freezer" type="number" min="0" value="420"></div><div><label>Numero</label><input id="freezerN" type="number" min="0" value="0"></div></div><small class="help app-warn">Controlla sempre etichetta e abitudini reali (sbrinamento e carico).</small></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">👕</span>Lavatrice</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Cicli a settimana</label><input id="washN" type="number" min="0" value="3" step=".5"></div><div><label>kWh per ciclo</label><input id="washKwh" type="number" min="0" value=".7" step=".05"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🍽️</span>Lavastoviglie</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Cicli a settimana</label><input id="dishN" type="number" min="0" value="4" step=".5"></div><div><label>kWh per ciclo</label><input id="dishKwh" type="number" min="0" value=".9" step=".05"></div></div></div>
+ <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🌀</span>Asciugatrice</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Cicli a settimana</label><input id="dryerN" type="number" min="0" value="2" step=".5"></div><div><label>kWh per ciclo</label><input id="dryerKwh" type="number" min="0" value="2.2" step=".1"></div></div><small class="help app-warn">Controlla sempre etichetta e abitudini reali: cicli e umidità incidono molto.</small></div>
+ <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🌤️</span>Condizionatore</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Ore al giorno in stagione</label><input id="acHours" type="number" min="0" max="24" value="3" step=".5"></div><div><label>Potenza media (kW)</label><input id="acPower" type="number" min="0" value=".8" step=".1"></div><div><label>Giorni all'anno</label><input id="acDays" type="number" min="0" max="365" value="90"></div><div><label>Numero</label><input id="acN" type="number" min="0" value="1"></div></div><small class="help app-warn">Controlla sempre dati tecnici e abitudini reali (giorni, ore e gradi impostati).</small></div>
+ <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🔥</span>Forno elettrico</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Utilizzi a settimana</label><input id="ovenN" type="number" min="0" value="3"></div><div><label>kWh per utilizzo</label><input id="ovenKwh" type="number" min="0" value="1.2" step=".1"></div></div><small class="help app-warn">Controlla sempre potenza, preriscaldamento e abitudini reali di cottura.</small></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🍲</span>Microonde</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Utilizzi a settimana</label><input id="microN" type="number" min="0" value="5"></div><div><label>kWh per utilizzo</label><input id="microKwh" type="number" min="0" value=".15" step=".01"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">📺</span>Televisori</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore al giorno (per TV)</label><input id="tvHours" type="number" min="0" max="24" value="4" step=".5"></div><div><label>Potenza media (W)</label><input id="tvW" type="number" min="0" value="90"></div><div><label>Numero TV</label><input id="tvN" type="number" min="0" value="2"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">💻</span>Computer</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore al giorno</label><input id="pcHours" type="number" min="0" max="24" value="3" step=".5"></div><div><label>Potenza media (W)</label><input id="pcW" type="number" min="0" value="120"></div><div><label>Numero</label><input id="pcN" type="number" min="0" value="1"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">📡</span>Modem / router</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Potenza (W)</label><input id="routerW" type="number" min="0" value="12"></div><div><label>Ore al giorno</label><input id="routerHours" type="number" min="0" max="24" value="24"></div><div><label>Numero</label><input id="routerN" type="number" min="0" value="1"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🔌</span>Stand-by</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Dispositivi</label><input id="standbyN" type="number" min="0" value="10"></div><div><label>W medi ciascuno</label><input id="standbyW" type="number" min="0" value="1" step=".5"></div><div><label>Ore al giorno</label><input id="standbyHours" type="number" min="0" max="24" value="24"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">💡</span>Illuminazione</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Lampadine non LED</label><input id="bulbN" type="number" min="0" value="3"></div><div><label>Potenza (W)</label><input id="bulbW" type="number" min="0" value="40"></div><div><label>Ore al giorno</label><input id="bulbHours" type="number" min="0" max="24" value="3"></div><div><label>Lampadine LED (numero)</label><input id="ledN" type="number" min="0" value="8"></div><div><label>Potenza LED (W)</label><input id="ledW" type="number" min="0" value="9"></div><div><label>Ore al giorno LED</label><input id="ledHours" type="number" min="0" max="24" value="4"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">☕</span>Macchina del caffè</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Utilizzi a settimana</label><input id="coffeeN" type="number" min="0" value="14"></div><div><label>kWh per utilizzo</label><input id="coffeeKwh" type="number" min="0" value=".06" step=".01"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">👔</span>Ferro da stiro</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore a settimana</label><input id="ironHours" type="number" min="0" value="1" step=".5"></div><div><label>Potenza media (kW)</label><input id="ironPower" type="number" min="0" value="1.2" step=".1"></div></div></div>
+ <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🚿</span>Scaldabagno elettrico</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Ore equivalenti al giorno</label><input id="waterHours" type="number" min="0" max="24" value="2" step=".5"></div><div><label>Potenza (kW)</label><input id="waterPower" type="number" min="0" value="1.2" step=".1"></div></div><small class="help app-warn">Controlla sempre etichetta e abitudini reali: può pesare molto sul totale.</small></div>
+ <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🍳</span>Piano a induzione</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Ore equivalenti al giorno</label><input id="indHours" type="number" min="0" max="24" value="1" step=".25"></div><div><label>Potenza media (kW)</label><input id="indPower" type="number" min="0" value="1.1" step=".1"></div></div><small class="help app-warn">Controlla sempre abitudini reali e tempi effettivi di utilizzo.</small></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🫖</span>Bollitore elettrico</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Utilizzi a settimana</label><input id="kettleN" type="number" min="0" value="10"></div><div><label>kWh per utilizzo</label><input id="kettleKwh" type="number" min="0" value=".10" step=".01"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">💨</span>Asciugacapelli</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore a settimana</label><input id="hairHours" type="number" min="0" value="1.5" step=".5"></div><div><label>Potenza media (kW)</label><input id="hairPower" type="number" min="0" value="1.6" step=".1"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🧹</span>Aspirapolvere</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Utilizzi a settimana</label><input id="vacN" type="number" min="0" value="2"></div><div><label>Ore per utilizzo</label><input id="vacHours" type="number" min="0" value=".5" step=".25"></div><div><label>Potenza (kW)</label><input id="vacPower" type="number" min="0" value=".7" step=".1"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🤖</span>Robot aspirapolvere</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Cicli a settimana</label><input id="robotN" type="number" min="0" value="5"></div><div><label>kWh per ciclo completo</label><input id="robotKwh" type="number" min="0" value=".04" step=".01"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🌫️</span>Deumidificatore</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore al giorno</label><input id="dehumHours" type="number" min="0" max="24" value="2" step=".5"></div><div><label>Potenza media (kW)</label><input id="dehumPower" type="number" min="0" value=".25" step=".05"></div><div><label>Giorni all'anno</label><input id="dehumDays" type="number" min="0" max="365" value="90"></div></div></div>
+ <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🔥</span>Stufa elettrica</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Ore al giorno in stagione</label><input id="heaterHours" type="number" min="0" max="24" value="1" step=".5"></div><div><label>Potenza media (kW)</label><input id="heaterPower" type="number" min="0" value="2" step=".1"></div><div><label>Giorni all'anno</label><input id="heaterDays" type="number" min="0" max="365" value="60"></div></div><small class="help app-warn">Controlla sempre potenza e abitudini reali: riscaldamento elettrico molto energivoro.</small></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🎮</span>Console videogiochi</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore al giorno</label><input id="consoleHours" type="number" min="0" max="24" value="2" step=".5"></div><div><label>Potenza media (W)</label><input id="consoleW" type="number" min="0" value="150"></div><div><label>Numero</label><input id="consoleN" type="number" min="0" value="1"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🖥️</span>Monitor aggiuntivi</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore al giorno</label><input id="monitorHours" type="number" min="0" max="24" value="4" step=".5"></div><div><label>Potenza media (W)</label><input id="monitorW" type="number" min="0" value="35"></div><div><label>Numero</label><input id="monitorN" type="number" min="0" value="1"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🌀</span>Cappa aspirante</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore a settimana</label><input id="hoodHours" type="number" min="0" value="3" step=".5"></div><div><label>Potenza media (W)</label><input id="hoodW" type="number" min="0" value="100"></div></div></div>
+ <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">➕</span>Altri apparecchi</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Consumo annuo totale (kWh)</label><input id="otherKwh" type="number" min="0" value="100"></div></div><small class="help">Inserisci qui piccoli elettrodomestici e dispositivi non elencati, evitando doppioni con le voci sopra.</small></div>
 </div>
+<div class="top-load-box" id="topLoadsSummary">⚡ Maggiori utilizzatori stimati (lordi): calcolo in corso...</div>
 </section>
 
 <section class="section">
-<h2>3. Costo dell'energia, IVA e canone TV</h2>
-<p class="section-intro">Per una stima semplice puoi usare il prezzo ARERA già comprensivo di imposte. Se invece vuoi ricostruire la tua bolletta, apri le impostazioni avanzate e inserisci le singole voci riportate dal tuo fornitore.</p>
+<h2>3. Costo dell'energia, imposte (accise e IVA) e canone TV</h2>
+<p class="section-intro">Per impostazione predefinita parte la <strong>Stima semplice al netto di tasse</strong> (`€/kWh`, senza accise né IVA): è il modo più rapido per fare una stima iniziale. Se invece vuoi inserire le singole voci al netto con calcolo esplicito di accise (`€/kWh`) e IVA (`%`), seleziona <strong>Calcolo dettagliato</strong>.</p>
 <div class="grid">
- <div class="field span2"><label for="billMode">Come vuoi calcolare la spesa?</label><select id="billMode"><option value="allin" selected>Stima semplice – prezzo ARERA tutto incluso</option><option value="detailed">Calcolo dettagliato – uso i dati della mia bolletta</option></select><small class="help">La stima semplice è più facile da usare. Il calcolo dettagliato richiede di copiare correttamente le voci della bolletta.</small></div>
- <div class="field span2" id="allinWrap"><label for="allinPrice">Prezzo di riferimento ARERA (€/kWh)</label><input id="allinPrice" type="number" min="0" value="0.4343" step=".0001"><small class="help">0,4343 €/kWh: riferimento per il cliente tipo vulnerabile dal 1° ottobre 2026, con imposte incluse. Non è il prezzo di ogni contratto.</small></div>
- <div class="field hidden" id="vatWrap"><label for="vat">IVA applicata (%)</label><input id="vat" type="number" min="0" max="100" value="10" step=".1"><small class="help">Inserisci l'aliquota indicata nella tua bolletta. Nella stima ARERA semplice è già compresa.</small></div>
- <div class="field"><label for="rai">Canone TV in bolletta</label><select id="rai"><option value="90" selected>Sì, 90 € all'anno</option><option value="0">No, non è dovuto</option><option value="custom">Sì, importo diverso</option></select><small class="help">Il canone non è un costo dell'energia: viene aggiunto separatamente al totale.</small></div>
+ <div class="field span2"><label for="billMode">Modalità di calcolo della spesa</label><select id="billMode"><option value="allin" selected>Stima semplice – prezzo medio al netto di tasse (€/kWh, no IVA)</option><option value="detailed">Calcolo dettagliato – voci al netto + accise e IVA</option></select><small class="help">Predefinita: stima semplice al netto di tasse (`€/kWh`). Seleziona <em>Calcolo dettagliato</em> per scomporre le voci al netto e sommare accise e IVA.</small></div>
+ <div class="field span2" id="allinWrap"><label for="allinPrice">Prezzo medio stimato al netto di tasse (€/kWh, no IVA)</label><input id="allinPrice" type="number" min="0" value="0.2400" step=".0001"><small class="help">Corrispettivo unitario indicativo al netto di accise e IVA (esempio 0,2400 €/kWh): sostituiscilo con il prezzo medio al netto tasse del tuo contratto o della tua bolletta.</small></div>
+ <div class="field hidden" id="vatWrap"><label for="vat">IVA applicata (%)</label><input id="vat" type="number" min="0" max="100" value="10" step=".1"><small class="help">Aliquota IVA in percentuale applicata all'imponibile (energia, quote, oneri, accise e altri costi ricorrenti).</small></div>
+ <div class="field"><label for="rai">Canone TV in bolletta</label><select id="rai"><option value="90" selected>Sì, 90 € all'anno</option><option value="0">No, non è dovuto</option><option value="custom">Sì, importo diverso</option></select><small class="help">Il canone TV non è un costo dell'energia né una voce energetica tassata in bolletta: viene aggiunto separatamente.</small></div>
  <div class="field hidden" id="raiCustomWrap"><label for="raiCustom">Importo canone TV (€/anno)</label><input id="raiCustom" type="number" min="0" value="90" step=".01"></div>
 </div>
 <details class="advanced-tariff">
- <summary>Impostazioni avanzate – voci della bolletta</summary>
- <p class="section-intro">Compila questa parte solo se hai scelto il calcolo dettagliato. Riporta gli importi dalla bolletta senza duplicare le voci.</p>
+ <summary>Voci della bolletta senza tasse (al netto di IVA, più accise e IVA)</summary>
+ <p class="section-intro">Usa questi campi quando selezioni <strong>Calcolo dettagliato</strong>. Inserisci i corrispettivi al netto di IVA nella loro unità di misura (`€/kWh`, `€/mese`, `€/kW/mese`); accise e IVA verranno calcolate nelle righe dedicate del dettaglio.</p>
  <div class="grid">
-  <div class="field"><label for="energyPrice">Prezzo energia (€/kWh)</label><input id="energyPrice" type="number" min="0" max="10" value="0" step=".001"><small class="help">Prezzo del contratto, al netto di IVA e imposte.</small></div>
-  <div class="field"><label for="supplierFixed">Quota fissa venditore (€/mese)</label><input id="supplierFixed" type="number" min="0" value="0" step=".1"></div>
-  <div class="field"><label for="networkFixed">Trasporto: quota fissa (€/mese)</label><input id="networkFixed" type="number" min="0" value="0" step=".1"></div>
-  <div class="field"><label for="networkPower">Trasporto: quota potenza (€/kW/mese)</label><input id="networkPower" type="number" min="0" value="0" step=".01"></div>
-  <div class="field"><label for="networkVar">Trasporto: quota energia (€/kWh)</label><input id="networkVar" type="number" min="0" value="0" step=".001"></div>
-  <div class="field"><label for="systemFixed">Oneri: quota fissa (€/mese)</label><input id="systemFixed" type="number" min="0" value="0" step=".1"><small class="help">Per utenza residente normalmente non applicare la quota fissa.</small></div>
-  <div class="field"><label for="systemVar">Oneri di sistema (€/kWh)</label><input id="systemVar" type="number" min="0" value="0" step=".001"></div>
-  <div class="field"><label for="excise">Accisa (€/kWh)</label><input id="excise" type="number" min="0" value="0" step=".001"></div>
+  <div class="field"><label for="energyPrice">Prezzo energia (€/kWh, no IVA)</label><input id="energyPrice" type="number" min="0" max="10" value="0" step=".001"><small class="help">Corrispettivo unitario su base `kWh`, al netto di IVA e accise.</small></div>
+  <div class="field"><label for="supplierFixed">Quota fissa venditore (€/mese, no IVA)</label><input id="supplierFixed" type="number" min="0" value="0" step=".1"><small class="help">Corrispettivo fisso mensile su base `€/mese`, al netto di IVA.</small></div>
+  <div class="field"><label for="networkFixed">Trasporto: quota fissa (€/mese, no IVA)</label><input id="networkFixed" type="number" min="0" value="0" step=".1"><small class="help">Quota fissa di rete/trasporto su base `€/mese`, al netto di IVA.</small></div>
+  <div class="field"><label for="networkPower">Trasporto: quota potenza (€/kW/mese, no IVA)</label><input id="networkPower" type="number" min="0" value="0" step=".01"><small class="help">Quota potenza su base `€/kW/mese` moltiplicata per i `kW` impegnati, al netto di IVA.</small></div>
+  <div class="field"><label for="networkVar">Trasporto: quota energia (€/kWh, no IVA)</label><input id="networkVar" type="number" min="0" value="0" step=".001"><small class="help">Componente variabile di rete/trasporto su base `€/kWh`, al netto di IVA.</small></div>
+  <div class="field"><label for="systemFixed">Oneri: quota fissa (€/mese, no IVA)</label><input id="systemFixed" type="number" min="0" value="0" step=".1"><small class="help">Su base `€/mese`, al netto di IVA (per domestico residente non si applica).</small></div>
+  <div class="field"><label for="systemVar">Oneri di sistema (€/kWh, no IVA)</label><input id="systemVar" type="number" min="0" value="0" step=".001"><small class="help">Oneri generali di sistema su base `€/kWh`, al netto di IVA.</small></div>
+  <div class="field"><label for="excise">Accisa (€/kWh, imposta)</label><input id="excise" type="number" min="0" value="0" step=".001"><small class="help">Imposta sul consumo su base `€/kWh`; entra nella base imponibile IVA.</small></div>
  </div>
 </details>
 </section>
 
-<section class="section">
-<h2>Riferimenti e criteri dei dati</h2>
-<p class="section-intro">I valori preimpostati degli apparecchi sono stime di lavoro, non consumi garantiti. Quando disponibile, sostituiscili con il dato in etichetta energetica o con una misura reale.</p>
-<div class="notice"><strong>ARERA – riferimento tariffario:</strong> il valore iniziale di 0,4343 €/kWh è il prezzo di riferimento pubblicato da ARERA dal 1° ottobre 2026 per il cliente tipo vulnerabile in Maggior Tutela, tasse incluse. È un parametro ufficiale di confronto, non una tariffa universale: il costo reale dipende dal contratto, dai consumi, dalla potenza e dalla residenza. Per simulare una bolletta specifica, seleziona “Inserimento manuale” e riporta i valori della tua bolletta.</div>
-<div class="notice"><strong>ENEA – consumi degli apparecchi:</strong> i riferimenti ENEA includono dati di audit e prove standard; per esempio, un rapporto ENEA riporta valori annui indicativi di circa 240 kWh per un frigocongelatore da 300 litri e 420 kWh per un congelatore. Le etichette energetiche ENEA riportano invece consumi misurati in condizioni standard, che possono differire dall'uso reale.</div>
-<p class="section-intro"><strong>Fonti consultabili:</strong> <a href="https://www.arera.it/bolletta/guida-alla-lettura-delle-voci-di-spesa" target="_blank" rel="noopener">ARERA – guida alle voci di spesa</a> · <a href="https://www.arera.it/consumatori/valori-della-materia-energia-per-il-servizio-di-maggior-tutela" target="_blank" rel="noopener">ARERA – valori della materia energia</a> · <a href="https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-frigoriferi-frigocongelatori-congelatori-e-cantinette.html" target="_blank" rel="noopener">ENEA – frigoriferi e congelatori</a> · <a href="https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-lavatrici.html" target="_blank" rel="noopener">ENEA – lavatrici</a> · <a href="https://www2.enea.it/it/Ricerca_sviluppo/documenti/ricerca-di-sistema-elettrico/risparmio-energia-settore-civile/rds-143.pdf" target="_blank" rel="noopener">ENEA – dati di consumo per audit residenziali (PDF)</a>.</p>
-</section>
-
 <div class="results">
  <div class="metric"><span>Consumo stimato</span><strong id="kwhResult">—</strong><small>kWh/anno prelevati dalla rete</small></div>
- <div class="metric"><span>Spesa fornitura</span><strong id="billResult">—</strong><small>€/anno, IVA inclusa</small></div>
- <div class="metric"><span>Media mensile</span><strong id="monthlyResult">—</strong><small>€/mese, canone incluso se selezionato</small></div>
- <div class="metric"><span>Costo medio effettivo</span><strong id="unitResult">—</strong><small>€/kWh, canone escluso</small></div>
+ <div class="metric"><span>Spesa fornitura</span><strong id="billResult">—</strong><small id="billSub">€/anno fornitura, al netto di tasse</small></div>
+ <div class="metric"><span>Media mensile</span><strong id="monthlyResult">—</strong><small>€/mese, canone incluso se dovuto</small></div>
+ <div class="metric"><span>Costo medio effettivo</span><strong id="unitResult">—</strong><small id="unitSub">€/kWh fornitura (no tasse), canone escluso</small></div>
 </div>
 
 <section class="section">
-<h2>4. Dettaglio della simulazione</h2><p class="section-intro" id="resultNote">Valori annuali stimati. Le voci dipendono dai dati tariffari inseriti.</p>
-<table class="breakdown"><thead><tr><th>Voce</th><th>Importo annuo</th></tr></thead><tbody id="breakdownBody"></tbody></table>
+<h2>4. Dettaglio della simulazione</h2><p class="section-intro" id="resultNote">Valori annuali stimati. Le voci dipendono dai dati tariffari e fiscali inseriti.</p>
+<table class="breakdown"><thead><tr><th>Voce (spesa energia, imposte e canone)</th><th>Importo annuo</th></tr></thead><tbody id="breakdownBody"></tbody></table>
 <div id="comparison" class="notice hidden"></div>
 <div class="actions">
  <button class="primary" type="button" id="printBtn">Stampa / salva PDF</button>
@@ -164,31 +447,50 @@ button:hover{filter:brightness(.96)}
 </div>
 </section>
 
-<div class="pill"><div id="tipText">💡 Consiglio Smart: confronta sempre la stima con i kWh effettivamente fatturati dal contatore.</div><button class="amber" type="button" id="nextTip">Altro consiglio</button></div>
+<section class="section">
+<h2>Riferimenti e criteri dei dati</h2>
+<p class="section-intro">I valori preimpostati degli apparecchi sono stime di lavoro, non consumi garantiti. Quando disponibile, sostituiscili con il dato in etichetta energetica o con una misura reale.</p>
+<div class="notice"><strong>ARERA – criteri e riferimenti 2026:</strong> ARERA non pubblica una tariffa media unica per tutti i contratti del mercato libero, ma aggiorna periodicamente le condizioni economiche di riferimento per il "cliente tipo" (3 kW, 2.000 kWh/anno) in Maggior Tutela per i clienti vulnerabili. A titolo di riferimento orientativo sulle stime ARERA 2026 (spesa annua stimata 665,38 € su 2.000 kWh/anno imposte incluse; 43,43 c€/kWh tasse incluse nel IV trimestre 2026 dal 1° ottobre 2026), ricorda che la <em>Stima semplice</em> predefinita lavora sul valore al netto di tasse inserito dall'utente (`€/kWh`, no IVA), mentre per il dettaglio fiscale completo puoi passare al <em>Calcolo dettagliato</em>.</div>
+<div class="notice"><strong>ENEA – consumi degli apparecchi:</strong> i riferimenti ENEA includono dati tecnici, audit e prove standard; per esempio, un rapporto ENEA riporta valori annui indicativi di circa 240 kWh per un frigocongelatore da 300 litri e 420 kWh per un congelatore. Le etichette energetiche ENEA riportano invece consumi misurati in condizioni standard, che possono differire dall'uso reale.</div>
+<p class="section-intro"><strong>Fonti consultabili:</strong> <a href="https://www.arera.it/bolletta/guida-alla-lettura-delle-voci-di-spesa" target="_blank" rel="noopener">ARERA – guida alle voci di spesa</a> · <a href="https://www.arera.it/consumatori/valori-della-materia-energia-per-il-servizio-di-maggior-tutela" target="_blank" rel="noopener">ARERA – valori della materia energia</a> · <a href="https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-frigoriferi-frigocongelatori-congelatori-e-cantinette.html" target="_blank" rel="noopener">ENEA – frigoriferi e congelatori</a> · <a href="https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-lavatrici.html" target="_blank" rel="noopener">ENEA – lavatrici</a>.</p>
+</section>
+
+<div class="pill" id="tipPill"><div id="tipText">💡 Consiglio Smart: confronta sempre la stima con i kWh effettivamente fatturati dal contatore.</div><button class="amber" type="button" id="nextTip">Altro consiglio</button></div>
 <footer class="footer">
-<strong>Note e trasparenza.</strong> WattAdvisor esegue tutti i calcoli nel browser: non invia dati a server e non raccoglie informazioni. Le stime degli apparecchi sono indicative e non sostituiscono una misura con wattmetro o i dati del contatore. Le tariffe ARERA e le condizioni commerciali possono cambiare nel tempo e variare in base a contratto, potenza e residenza: inserisci i valori effettivi della tua fornitura. Il canone TV è mostrato separatamente perché non è un costo dell'energia. Il prezzo ARERA preimpostato è un riferimento ufficiale per il cliente tipo vulnerabile del IV trimestre 2026, non un'offerta commerciale né una tariffa applicabile automaticamente a ogni utenza. La modalità manuale richiede i corrispettivi effettivi della bolletta. I dati ENEA sono riferimenti tecnici e di laboratorio, non una promessa di consumo.
+<strong>Note e trasparenza.</strong> WattAdvisor 3.3 esegue tutti i calcoli nel browser: non invia dati a server e non raccoglie informazioni. Le stime degli apparecchi sono indicative e non sostituiscono una misura con wattmetro o i dati del contatore. Per impostazione predefinita la <em>Stima semplice</em> opera al netto di tasse (`€/kWh`, no accise e no IVA); per il dettaglio di accise e IVA seleziona <em>Calcolo dettagliato</em>. Il canone TV è mostrato separatamente perché non è un costo dell'energia. I dati ENEA sono riferimenti tecnici e di laboratorio, non una promessa di consumo.
 </footer>
 </div></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-// Campi numerici localizzati: accettano la virgola italiana e conservano gli zeri digitati.
-document.querySelectorAll('input[type="number"]').forEach(el=>{
-  // Legge il valore originale dall'HTML: il browser può normalizzare .10 in 0.1
-  // e perdere gli zeri finali prima che lo trasformiamo in campo testo.
-  const initial=el.getAttribute("value") ?? el.value;
-  el.type="text";
-  el.inputMode="decimal";
-  let shown=String(initial).trim().replace(/\./g,",");
-  // In italiano i decimali inferiori a 1 devono apparire come 0,8 e non ,8.
-  shown=shown.replace(/^([,])/,"0$1");
-  el.value=shown;
-});
+const initialInputValues=new Map();
+const initialSelectValues=new Map();
+
+function initLocalizedInputs(){
+  document.querySelectorAll('input[type="number"], input[data-num="1"]').forEach(el=>{
+    if(!initialInputValues.has(el.id)){
+      const rawInit=el.getAttribute("value") ?? el.value;
+      let shown=String(rawInit).trim().replace(/\./g,",").replace(/^([,])/,"0$1");
+      initialInputValues.set(el.id,shown);
+    }
+    el.type="text";
+    el.inputMode="decimal";
+    el.dataset.num="1";
+    el.value=initialInputValues.get(el.id) ?? "";
+  });
+  document.querySelectorAll("select").forEach(sel=>{
+    if(!initialSelectValues.has(sel.id)){
+      initialSelectValues.set(sel.id,sel.value);
+    }else{
+      sel.value=initialSelectValues.get(sel.id);
+    }
+  });
+}
+
 const num=(id,def=0)=>{
   const el=$(id);
   let raw=String(el?.value??"").trim().replace(/\s/g,"");
   if(raw==="") return def;
-  // Accetta sia 1.234,56 sia 1234,56 e anche il punto decimale.
   if(raw.includes(",") && raw.includes(".")) raw=raw.replace(/\./g,"").replace(",",".");
   else raw=raw.replace(",",".");
   const v=Number(raw);
@@ -199,6 +501,7 @@ const num=(id,def=0)=>{
   if(max!==null && max!=="" && v>Number(max)) return Number(max);
   return v;
 };
+
 const money=v=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
 const fmt=v=>new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
 const tips=[
@@ -207,14 +510,22 @@ const tips=[
 "Il consumo in standby dipende dai watt effettivi e dalle ore: pochi dispositivi sempre accesi possono sommarsi.",
 "Pulire i filtri del condizionatore aiuta a mantenere il flusso d'aria e il rendimento dell'apparecchio.",
 "Per stimare bene la bolletta, usa i kWh fatturati su 12 mesi e non una sola bolletta stagionale.",
-"Il canone TV non è un consumo elettrico: WattAdvisor lo aggiunge separatamente al totale da pagare."
+"Il canone TV non è un consumo elettrico: WattAdvisor lo aggiunge separatamente al totale da pagare.",
+"Nella stima semplice predefinita il prezzo medio è al netto di tasse; nel calcolo dettagliato puoi aggiungere accise e IVA.",
+"Sbrinare periodicamente il congelatore evita strati di ghiaccio che ostacolano lo scambio termico.",
+"Evita di accendere insieme più apparecchi energivori se hai una potenza impegnata contenuta.",
+"Verifica che la temperatura impostata su frigo e congelatore non sia più bassa del necessario.",
+"Una multipresa con interruttore permette di spegnere facilmente più dispositivi in stand-by quando non servono.",
+"Spegnere in anticipo forno o piano a induzione consente di sfruttare il calore residuo negli ultimi minuti.",
+"Confronta la stima semplice al netto di tasse con il calcolo dettagliato inserendo accise e IVA."
 ];
-let tipIndex=-1,lastRows=[];
+let tipIndex=-1,lastRows=[],lastKwhRaw=0,tipTimer=null,tipPaused=false;
+
 function applianceKwh(){
  const weekly=(n,k)=>n*k*52;
  const daily=(w,h,n=1)=>w*h*n*365/1000;
  const seasonal=(h,p,d,n)=>h*p*d*n;
- const rows=[
+ return [
  ["Frigorifero",num("fridge")*num("fridgeN")],
  ["Congelatore",num("freezer")*num("freezerN")],
  ["Lavatrice",weekly(num("washN"),num("washKwh"))],
@@ -244,30 +555,47 @@ function applianceKwh(){
  ["Cappa aspirante",num("hoodHours")*num("hoodW")*52/1000],
  ["Altri apparecchi",num("otherKwh")]
  ];
- return rows;
 }
+
+function updateTopLoads(items){
+  const active=items
+    .filter(x=>x[1]>0)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,3);
+  if(active.length===0){
+    $("topLoadsSummary").innerHTML="<strong>⚡ Maggiori utilizzatori stimati (lordi):</strong> nessun apparecchio attivo con consumo maggiore di zero.";
+    return;
+  }
+  const text=active.map(x=>`${x[0]} (${fmt(x[1])} kWh/anno)`).join(" · ");
+  $("topLoadsSummary").innerHTML=`<strong>⚡ Maggiori utilizzatori stimati (lordi):</strong> ${text} — valutare il ridimensionamento o l'uso mirato di queste voci ha spesso l'impatto maggiore sui consumi.`;
+}
+
 function calc(){
  const items=applianceKwh();
+ updateTopLoads(items);
  const gross=items.reduce((s,x)=>s+x[1],0);
  const pv=Math.min(100,num("solar"))/100;
  const kwh=gross*(1-pv);
+ lastKwhRaw=kwh;
  const m=12;
- let energy, supplier,network,system,excise,vat,rai;
+ const powerKw=num("power");
+ const otherMonthlyInput=num("otherMonthly");
+ let energy,supplier,network,system,excise,vat,other,rai;
  const mode=$("billMode").value;
  if(mode==="allin"){
    energy=kwh*num("allinPrice");
-   supplier=network=system=excise=0;
-   vat=0; // già incluso nel prezzo all-in
+   supplier=network=system=excise=other=0;
+   vat=0;
  }else{
    energy=kwh*num("energyPrice");
    supplier=num("supplierFixed")*m;
-   network=num("networkFixed")*m+num("networkPower")*num("power")*m+kwh*num("networkVar");
+   network=num("networkFixed")*m+num("networkPower")*powerKw*m+kwh*num("networkVar");
    system=(num("resident")===1?0:num("systemFixed")*m)+kwh*num("systemVar");
    excise=kwh*num("excise");
-   const taxable=energy+supplier+network+system+excise+num("otherMonthly")*m;
-   vat=taxable*num("vat")/100;
+   other=otherMonthlyInput*m;
+   const taxable=energy+supplier+network+system+excise+other;
+   vat=taxable*(num("vat")/100);
  }
- const other=mode==="allin"?0:num("otherMonthly")*m;
  const supply=energy+supplier+network+system+excise+vat+other;
  const raiSel=$("rai").value;
  rai=raiSel==="custom"?num("raiCustom"):num("rai");
@@ -276,46 +604,121 @@ function calc(){
  const unit=kwh>0?supply/kwh:0;
  $("kwhResult").textContent=fmt(kwh);
  $("billResult").textContent=money(supply);
+ $("billSub").textContent=mode==="allin"
+   ?"€/anno fornitura, al netto di tasse"
+   :"€/anno fornitura, incl. accise e IVA";
  $("monthlyResult").textContent=money(monthly);
  $("unitResult").textContent=unit.toLocaleString("it-IT",{minimumFractionDigits:3,maximumFractionDigits:4})+" €/kWh";
- $("resultNote").textContent=mode==="allin"?"Stima di confronto con il prezzo ARERA di riferimento (o con il valore personalizzato inserito), già comprensivo di imposte. Non è una ricostruzione puntuale delle quote fisse della tua specifica offerta.":"Metodo manuale: il risultato dipende dai corrispettivi che hai copiato dalla bolletta. Controlla che ogni voce sia inserita una sola volta e che la base IVA corrisponda al documento del venditore.";
+ $("unitSub").textContent=mode==="allin"
+   ?"€/kWh fornitura (no tasse), canone escluso"
+   :"€/kWh fornitura (incl. imposte), canone escluso";
+ let note=mode==="allin"
+   ?"Stima semplice predefinita con prezzo medio al netto di tasse (€/kWh, senza accise né IVA). Per aggiungere esplicitamente accise e IVA, seleziona 'Calcolo dettagliato'."
+   :"Metodo dettagliato: le voci di spesa sono calcolate a partire dai corrispettivi al netto di IVA inseriti, aggiungendo accise e IVA sull'imponibile. Controlla che ogni voce sia inserita una sola volta.";
+ if(mode==="allin" && otherMonthlyInput>0){
+   note+=" Nota: il campo 'Altri costi mensili' è considerato solo nella modalità 'Calcolo dettagliato'.";
+ }
+ $("resultNote").textContent=note;
  const rows=[
- ["Materia energia / prezzo complessivo",energy],
- ["Commercializzazione e quota fissa venditore",supplier],
- ["Trasporto e gestione contatore",network],
- ["Oneri generali di sistema",system],
- ["Accise",excise],
- ["Altri costi ricorrenti",other],
- ["IVA",vat],
- ["Totale fornitura elettrica",supply],
- ["Canone TV (se dovuto)",rai],
- ["TOTALE COMPLESSIVO STIMATO",total]
+ mode==="allin"
+   ? ["Materia energia / prezzo medio al netto di tasse (€/kWh, no IVA)",energy]
+   : ["Materia energia (no IVA)",energy],
+ ["Commercializzazione e quota fissa venditore (no IVA)",supplier],
+ ["Trasporto e gestione contatore (no IVA)",network],
+ ["Oneri generali di sistema (no IVA)",system],
+ ["Accise (imposta sui consumi)",excise],
+ ["Altri costi ricorrenti (no IVA)",other],
+ mode==="allin"
+   ? ["IVA (non applicata in stima semplice al netto di tasse)",vat]
+   : ["IVA ("+num("vat").toLocaleString("it-IT",{maximumFractionDigits:1})+"% sull'imponibile)",vat],
+ mode==="allin"
+   ? ["Totale fornitura elettrica (al netto di tasse)",supply]
+   : ["Totale fornitura elettrica (incl. imposte)",supply],
+ ["Canone TV (se dovuto, fuori fornitura energia)",rai],
+ mode==="allin"
+   ? ["TOTALE COMPLESSIVO STIMATO (FORNITURA NO TASSE + CANONE)",total]
+   : ["TOTALE COMPLESSIVO STIMATO (INCL. IMPOSTE E CANONE)",total]
  ];
  lastRows=rows;
  $("breakdownBody").innerHTML=rows.map((r,i)=>`<tr class="${i===7||i===9?"total-row":""}"><td>${r[0]}</td><td>${money(r[1])}</td></tr>`).join("");
  const actualKwh=num("actualKwh"),actualBill=num("actualBill");
  let comp=[];
- if(actualKwh>0) comp.push(`Consumo da bolletta: ${fmt(actualKwh)} kWh. Scostamento della stima WattAdvisor: ${((kwh-actualKwh)/actualKwh*100).toLocaleString("it-IT",{maximumFractionDigits:1})}%.`);
- if(actualBill>0) comp.push(`Spesa annua inserita: ${money(actualBill)}. Scostamento rispetto alla simulazione della fornitura (canone escluso): ${money(supply-actualBill)}.`);
+ if(actualKwh>0){
+   const diffKwh=kwh-actualKwh;
+   const diffPct=(diffKwh/actualKwh)*100;
+   const sign=diffKwh>=0?"+":"";
+   comp.push(`Consumo da bolletta: ${fmt(actualKwh)} kWh. Scostamento della stima WattAdvisor: ${sign}${fmt(diffKwh)} kWh (${sign}${diffPct.toLocaleString("it-IT",{maximumFractionDigits:1})}%).`);
+ }
+ if(actualBill>0){
+   const diffBill=supply-actualBill;
+   const sign=diffBill>=0?"+":"";
+   comp.push(`Spesa annua inserita (incl. tasse): ${money(actualBill)}. Scostamento rispetto alla simulazione della fornitura: ${sign}${money(diffBill)}.`);
+ }
  $("comparison").classList.toggle("hidden",comp.length===0);
  $("comparison").textContent=comp.join(" ");
 }
-function nextTip(){tipIndex=(tipIndex+1)%tips.length;$("tipText").textContent="💡 Consiglio Smart: "+tips[tipIndex]}
-function reset(){if(confirm("Ripristinare tutti i valori iniziali?"))location.reload()}
+
+function syncConditionalFields(){
+  $("raiCustomWrap").classList.toggle("hidden",$("rai").value!=="custom");
+  const simple=$("billMode").value==="allin";
+  $("allinWrap").classList.toggle("hidden",!simple);
+  $("vatWrap").classList.toggle("hidden",simple);
+}
+
+function showTip(idx){
+  tipIndex=((idx%tips.length)+tips.length)%tips.length;
+  $("tipText").textContent="💡 Consiglio Smart: "+tips[tipIndex];
+}
+
+function startTipAutoScroll(){
+  clearInterval(tipTimer);
+  if(tipPaused || document.hidden) return;
+  tipTimer=setInterval(()=>showTip(tipIndex+1),9000);
+}
+
+function nextTip(){
+  showTip(tipIndex+1);
+  startTipAutoScroll();
+}
+
+function reset(){
+  if(!confirm("Ripristinare tutti i valori iniziali?"))return;
+  initLocalizedInputs();
+  syncConditionalFields();
+  calc();
+}
+
 function exportCSV(){
- const lines=[["WattAdvisor - Riepilogo"],["Consumo stimato kWh/anno",$("kwhResult").textContent],...lastRows.map(r=>[r[0],r[1].toFixed(2).replace(".",",")+" €"])];
+ const lines=[
+  ["WattAdvisor 3.3 - Riepilogo (con indicazione imposte e canone)"],
+  ["Consumo stimato kWh/anno",lastKwhRaw.toFixed(2).replace(".",",")],
+  ...lastRows.map(r=>[r[0],r[1].toFixed(2).replace(".",",")+" €"])
+ ];
  const csv=lines.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\r\n");
  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="WattAdvisor-riepilogo.csv";a.click();URL.revokeObjectURL(a.href);
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="WattAdvisor-3.3-riepilogo.csv";a.click();URL.revokeObjectURL(a.href);
 }
-document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calc));
-$("rai").addEventListener("change",()=>{$("raiCustomWrap").classList.toggle("hidden",$("rai").value!=="custom");calc()});
-$("billMode").addEventListener("change",()=>{const simple=$("billMode").value==="allin";$("allinWrap").classList.toggle("hidden",!simple);$("vatWrap").classList.toggle("hidden",simple);calc()});
+
+initLocalizedInputs();
+document.querySelectorAll("input,select").forEach(el=>{
+  el.addEventListener("input",calc);
+  el.addEventListener("blur",()=>{
+    if(el.dataset.num==="1"){
+      el.value=String(el.value).trim().replace(/^([,])/,"0$1");
+      calc();
+    }
+  });
+});
+$("rai").addEventListener("change",()=>{syncConditionalFields();calc()});
+$("billMode").addEventListener("change",()=>{syncConditionalFields();calc()});
 $("printBtn").addEventListener("click",()=>window.print());
 $("resetBtn").addEventListener("click",reset);
 $("csvBtn").addEventListener("click",exportCSV);
 $("nextTip").addEventListener("click",nextTip);
-const simpleMode=$("billMode").value==="allin";$("allinWrap").classList.toggle("hidden",!simpleMode);$("vatWrap").classList.toggle("hidden",simpleMode);calc();nextTip();
+$("tipPill").addEventListener("mouseenter",()=>{tipPaused=true;clearInterval(tipTimer)});
+$("tipPill").addEventListener("mouseleave",()=>{tipPaused=false;startTipAutoScroll()});
+document.addEventListener("visibilitychange",startTipAutoScroll);
+syncConditionalFields();calc();showTip(0);startTipAutoScroll();
 </script>
 </body>
 </html>
