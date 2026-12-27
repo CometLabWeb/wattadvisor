@@ -5,357 +5,547 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="WattAdvisor: stima dei consumi elettrici domestici e simulazione trasparente della bolletta con indicazione chiara di imposte e tasse.">
 <meta name="referrer" content="no-referrer">
-<title>WattAdvisor | Analisi energetica domestica</title>
+<title>WattAdvisor 3.5 | Analisi energetica domestica</title>
 <style>
 :root{
-  --primary:#00d8e6;
-  --dark:#5eead4;
-  --ink:#e6f1ff;
-  --muted:#8fa8c8;
-  --line:#23426b;
-  --paper:#0d1628;
-  --soft:#12203a;
+  --primary:#fde68a;
+  --dark:#f3efe6;
+  --ink:#f3efe6;
+  --muted:#cbd5e1;
+  --accent-warm:#fde68a;
+  --accent-mint:#a7f3d0;
+  --accent-ice:#7dd3fc;
+  --line:rgba(255,255,255,.46);
+  --paper:#050505;
+  --soft:#0d0d0d;
   --amber:#fbbf24;
-  --neon-green:#2dd4bf
+  --glow-white:rgba(255,255,255,.38);
+  --energy-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 60 H70 L95 35 H165 L190 60 H240' stroke='%2300e5ff' stroke-opacity='0.64' stroke-width='2.25'/%3E%3Cpath d='M0 180 H55 L85 210 H155 L185 180 H240' stroke='%2338bdf8' stroke-opacity='0.58' stroke-width='2.25'/%3E%3Cpath d='M120 0 V55 L145 80 V155 L120 180 V240' stroke='%2300e5ff' stroke-opacity='0.54' stroke-width='1.9'/%3E%3Cellipse cx='120' cy='120' rx='66' ry='24' transform='rotate(-22 120 120)' stroke='%23bae6fd' stroke-opacity='0.62' stroke-width='2'/%3E%3Cellipse cx='120' cy='120' rx='46' ry='16' transform='rotate(28 120 120)' stroke='%2300e5ff' stroke-opacity='0.56' stroke-width='1.75'/%3E%3Ccircle cx='70' cy='60' r='4.2' fill='%2300e5ff' fill-opacity='0.95'/%3E%3Ccircle cx='190' cy='60' r='4.2' fill='%23bae6fd' fill-opacity='0.95'/%3E%3Ccircle cx='120' cy='120' r='3.6' fill='%23ffffff' fill-opacity='1'/%3E%3C/g%3E%3C/svg%3E");
+  --energy-pattern-strong:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 60 H70 L95 35 H165 L190 60 H240' stroke='%2300e5ff' stroke-opacity='0.92' stroke-width='2.75'/%3E%3Cpath d='M0 180 H55 L85 210 H155 L185 180 H240' stroke='%2338bdf8' stroke-opacity='0.86' stroke-width='2.75'/%3E%3Cpath d='M120 0 V55 L145 80 V155 L120 180 V240' stroke='%2300e5ff' stroke-opacity='0.82' stroke-width='2.35'/%3E%3Cellipse cx='120' cy='120' rx='66' ry='24' transform='rotate(-22 120 120)' stroke='%23e0f2fe' stroke-opacity='0.88' stroke-width='2.4'/%3E%3Cellipse cx='120' cy='120' rx='46' ry='16' transform='rotate(28 120 120)' stroke='%2300e5ff' stroke-opacity='0.84' stroke-width='2.15'/%3E%3Ccircle cx='70' cy='60' r='5' fill='%2300e5ff' fill-opacity='1'/%3E%3Ccircle cx='190' cy='60' r='5' fill='%23e0f2fe' fill-opacity='1'/%3E%3Ccircle cx='120' cy='120' r='4.2' fill='%23ffffff' fill-opacity='1'/%3E%3C/g%3E%3C/svg%3E")
 }
 *{box-sizing:border-box}
+body,
+.app,
+p,
+li,
+label,
+summary,
+small,
+th,
+td,
+input,
+select,
+textarea{
+  color:var(--ink);
+}
 body{
   margin:0;
   padding:20px;
-  font-family:Segoe UI,Roboto,Arial,sans-serif;
-  color:var(--ink);
-  background:
-    radial-gradient(at 50% -10%,rgba(0,229,255,.24),transparent 52%),
-    radial-gradient(at 15% 20%,rgba(0,216,230,.16),transparent 45%),
-    radial-gradient(at 85% 85%,rgba(45,212,191,.15),transparent 48%),
-    linear-gradient(180deg,#040812 0%,#071020 55%,#040812 100%);
+  font-family:"Segoe UI Variable","Segoe UI",Roboto,Arial,sans-serif;
+  background-color:#02050a;
+  background-image:
+    radial-gradient(ellipse 85% 45% at 50% 0%,rgba(0,229,255,.38),transparent 62%),
+    radial-gradient(ellipse 75% 40% at 50% 100%,rgba(56,189,248,.32),transparent 65%),
+    var(--energy-pattern-strong),
+    repeating-linear-gradient(90deg,rgba(0,229,255,.22) 0 1px,transparent 1px 64px),
+    repeating-linear-gradient(0deg,rgba(56,189,248,.20) 0 1px,transparent 1px 64px);
+  background-attachment:fixed,fixed,fixed,fixed,fixed;
+  background-size:100% 100%,100% 100%,240px 240px,64px 64px,64px 64px;
   min-height:100vh;
   position:relative;
   overflow-x:hidden
 }
-body:before{
-  content:"";
-  position:fixed;
-  inset:-35% -15% -15% -15%;
-  pointer-events:none;
-  z-index:0;
-  transform-origin:50% 35%;
-  transform:perspective(900px) rotateX(62deg) translateY(6%);
-  background-image:
-    linear-gradient(to right,rgba(0,216,230,.14) 1px,transparent 1px),
-    linear-gradient(to bottom,rgba(45,212,191,.13) 1px,transparent 1px);
-  background-size:64px 64px;
-  -webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 42%,#000 18%,transparent 78%);
-  mask-image:radial-gradient(ellipse 72% 62% at 50% 42%,#000 18%,transparent 78%)
-}
-body:after{
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:0;
-  background:radial-gradient(circle at 50% 12%,rgba(0,229,255,.11),transparent 42%),
-             linear-gradient(180deg,rgba(4,8,18,.78) 0%,rgba(4,8,18,.15) 38%,rgba(4,8,18,.82) 100%)
-}
 .outer{
   position:relative;
   z-index:1;
-  max-width:1420px;
+  max-width:1360px;
   margin:auto;
-  padding:5px;
-  border-radius:21px;
-  background:linear-gradient(135deg,rgba(0,229,255,.78),rgba(13,25,48,.96) 36%,rgba(45,212,191,.68) 72%,rgba(0,229,255,.55));
-  box-shadow:0 30px 70px rgba(0,0,0,.85),0 0 42px rgba(0,229,255,.22),inset 0 0 1px rgba(255,255,255,.35)
+  padding:3px;
+  border-radius:22px;
+  background:linear-gradient(135deg,#00e5ff,rgba(253,230,138,.36) 45%,#38bdf8 100%);
+  box-shadow:0 26px 64px rgba(0,0,0,.92),0 0 38px rgba(0,229,255,.28)
 }
+/* Nero lucido con riflesso superiore e trama energetica interna */
 .app{
-  background:linear-gradient(180deg,rgba(10,18,34,.98),rgba(7,13,25,.99));
-  border-radius:17px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.01) 18%,rgba(0,0,0,0) 48%,rgba(0,229,255,.07) 100%),
+    linear-gradient(160deg,#0c131d 0%,#05080f 48%,#09101a 100%);
+  border-radius:19px;
   padding:22px;
   position:relative;
   overflow:hidden;
-  border:1px solid rgba(103,232,249,.34);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 28px rgba(0,216,230,.05)
+  border:2px solid rgba(255,255,255,.56);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 18px 36px rgba(255,255,255,.05),
+    inset 0 0 0 1px rgba(0,229,255,.22)
 }
 .app:before{
   content:"";
   position:absolute;
   top:0;left:0;right:0;
-  height:4px;
-  background:linear-gradient(90deg,#00e5ff,#2dd4bf,#38bdf8,#f59e0b)
+  height:3px;
+  z-index:2;
+  background:linear-gradient(90deg,transparent,#00e5ff 20%,#fde68a 50%,#38bdf8 80%,transparent);
+  box-shadow:0 0 18px rgba(0,229,255,.85)
 }
+.app:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:
+    radial-gradient(ellipse 80% 36% at 50% 0%,rgba(0,229,255,.22),transparent 70%),
+    var(--energy-pattern);
+  background-size:100% 100%,240px 240px;
+  background-repeat:no-repeat,repeat;
+  opacity:.66;
+  mix-blend-mode:screen
+}
+.app > *{position:relative;z-index:1}
 header{text-align:center;margin-bottom:20px}
 .badge{
   display:inline-block;
-  color:#67e8f9;
-  background:rgba(0,216,230,.12);
-  border:1px solid rgba(0,216,230,.35);
-  padding:4px 12px;
+  color:var(--accent-warm);
+  background:linear-gradient(180deg,#182436,#0b1018);
+  border:1.5px solid rgba(253,230,138,.78);
+  padding:5px 14px;
   border-radius:30px;
   font-size:11px;
-  font-weight:800;
-  letter-spacing:1px;
-  text-transform:uppercase
+  font-weight:900;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  box-shadow:0 0 18px rgba(0,229,255,.25),inset 0 1px 0 rgba(255,255,255,.35)
 }
-h1{
-  font-size:clamp(25px,4vw,34px);
-  margin:8px 0 4px;
-  letter-spacing:-.8px;
-  color:#f0f9ff;
-  text-shadow:0 0 18px rgba(0,216,230,.22)
-}
-.subtitle{color:var(--muted);margin:0;font-size:14px}
+h1{font-size:clamp(26px,4vw,35px);margin:8px 0 4px;letter-spacing:-.7px;color:var(--accent-warm)}
+.subtitle{color:var(--ink);margin:0;font-size:14px;font-weight:500}
 .notice{
-  background:rgba(245,158,11,.10);
-  border:1px solid rgba(251,191,36,.32);
-  border-left:5px solid var(--amber);
-  padding:12px 14px;
-  border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(6,10,17,.96));
+  border:1.5px solid rgba(255,255,255,.42);
+  border-left:6px solid var(--accent-warm);
+  padding:13px 15px;
+  border-radius:11px;
   font-size:13px;
-  line-height:1.5;
+  line-height:1.55;
   margin:16px 0;
-  color:#fde68a
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2)
 }
-.notice strong{color:#fef3c7}
+.notice strong,
+.notice em{color:var(--accent-warm)}
 .section{
   margin-top:18px;
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:16px;
-  background:linear-gradient(160deg,rgba(14,25,46,.95),rgba(9,16,30,.97));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 22px rgba(0,0,0,.28)
+  border:2px solid var(--line);
+  border-radius:15px;
+  padding:17px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.065) 0%,rgba(7,11,18,.86) 28%,rgba(5,8,14,.92) 100%),
+    var(--energy-pattern);
+  background-size:100% 100%,240px 240px;
+  background-repeat:no-repeat,repeat;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.1),0 12px 28px rgba(0,0,0,.78)
 }
-.section h2{font-size:17px;margin:0 0 4px;color:#e0f2fe}
-.section-intro{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.45}
-.section-intro a{color:#38bdf8;text-decoration:none;border-bottom:1px dashed rgba(56,189,248,.45)}
-.section-intro a:hover{color:#7dd3fc}
+.section h2{font-size:17.5px;margin:0 0 8px;color:var(--accent-warm);letter-spacing:.2px}
+.section-intro{
+  font-size:12.5px;
+  color:var(--ink);
+  margin:0 0 14px;
+  line-height:1.55;
+  padding:10px 13px;
+  border:1.5px solid rgba(255,255,255,.34);
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(7,11,18,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)
+}
+.section-intro strong,
+.section-intro em{color:var(--accent-warm)}
+.section-intro a{color:var(--accent-mint);font-weight:700;text-decoration:none;border-bottom:1.5px solid rgba(167,243,208,.7)}
 .advanced-tariff{
   margin-top:14px;
-  padding:12px 14px;
-  border:1px solid rgba(0,216,230,.22);
-  border-radius:10px;
-  background:rgba(10,19,36,.85)
+  padding:13px 15px;
+  border:1.5px solid rgba(255,255,255,.42);
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(7,10,16,.96))
 }
-.advanced-tariff summary{
-  cursor:pointer;
-  font-weight:700;
-  color:#67e8f9;
-  font-size:13px
-}
+.advanced-tariff summary{cursor:pointer;font-weight:800;color:var(--accent-warm);font-size:13px;letter-spacing:.2px}
 .advanced-tariff .section-intro{margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
 .field{
-  background:linear-gradient(135deg,#0f1b31,#0b1426);
-  border:1px solid #1e3656;
-  border-radius:9px;
-  padding:9px 10px;
-  min-width:0
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(7,11,18,.96));
+  border:1.5px solid rgba(255,255,255,.36);
+  border-radius:11px;
+  padding:10px 11px;
+  min-width:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+  transition:border-color .16s ease,box-shadow .16s ease
 }
+.field:focus-within{border-color:var(--accent-warm);box-shadow:0 0 0 2px rgba(253,230,138,.22)}
 .field label{
   display:block;
-  font-size:10px;
-  font-weight:800;
+  font-size:10.5px;
+  font-weight:900;
   text-transform:uppercase;
-  letter-spacing:.45px;
-  color:#67e8f9;
+  letter-spacing:.55px;
+  color:var(--accent-warm);
   margin-bottom:5px
 }
 input,select{
   width:100%;
-  padding:8px;
-  border:1px solid #264369;
-  border-radius:6px;
-  background:#070e1c;
-  color:#f0f9ff;
+  padding:8px 9px;
+  border:1.5px solid rgba(255,255,255,.44);
+  border-radius:8px;
+  background:linear-gradient(180deg,#0f1622,#04060a);
+  color:var(--ink);
   font:inherit;
-  font-size:13px
-}
-input:focus,select:focus{
-  outline:2px solid rgba(0,216,230,.65);
-  outline-offset:1px;
-  border-color:#00e5ff
-}
-small.help{display:block;color:#7d97b8;font-size:10px;margin-top:4px;line-height:1.3}
-small.app-warn{color:#fca5a5;margin-top:6px}
-.span2{grid-column:span 2}.span4{grid-column:span 4}
-.appliance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.appliance{
-  border:1px solid #1c3352;
-  border-radius:10px;
-  padding:11px;
-  background:linear-gradient(145deg,rgba(14,25,46,.9),rgba(9,16,30,.95))
-}
-.appliance.high-load{
-  border-color:rgba(248,113,113,.45);
-  background:linear-gradient(145deg,rgba(42,18,26,.92),rgba(13,17,32,.97))
-}
-.appliance-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:8px;
-  flex-wrap:wrap
-}
-.appliance h3{
   font-size:13px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)
+}
+select{
+  color-scheme:dark;
+  background-color:#0b121d
+}
+select option,
+select optgroup{
+  background-color:#0b121d;
+  color:#f3efe6;
+  font-weight:600
+}
+select option:checked,
+select option:hover,
+select option:focus{
+  background-color:#1b334d;
+  color:#fde68a
+}
+input:focus,select:focus{outline:1.5px solid var(--accent-warm);outline-offset:1px;border-color:var(--accent-warm)}
+small.help{display:block;color:var(--muted);font-size:10.5px;margin-top:5px;line-height:1.35}
+small.app-warn{color:#fca5a5;font-weight:600;margin-top:6px}
+.span2{grid-column:span 2}.span4{grid-column:span 4}
+.appliance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.appliance{
+  border:1.5px solid rgba(255,255,255,.36);
+  border-radius:12px;
+  padding:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(7,11,18,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  transition:border-color .16s ease,transform .16s ease
+}
+.appliance:hover{transform:translateY(-2px);border-color:var(--accent-ice)}
+.appliance.high-load{border-color:rgba(248,113,113,.68);background:linear-gradient(180deg,rgba(248,113,113,.11),rgba(14,5,7,.96))}
+.appliance.high-load:hover{border-color:#fca5a5}
+.appliance-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.appliance h3{
+  font-size:13.5px;
   margin:0;
-  color:#e2e8f0;
+  color:var(--accent-ice);
+  font-weight:800;
   display:flex;
   align-items:center;
-  gap:7px
+  gap:7px;
+  text-shadow:0 1px 2px rgba(0,0,0,.9)
 }
 .high-tag{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  padding:2px 8px;
-  border-radius:999px;
-  font-size:9.5px;
-  font-weight:800;
-  letter-spacing:.35px;
-  text-transform:uppercase;
-  color:#fecaca;
-  background:rgba(239,68,68,.20);
-  border:1px solid rgba(248,113,113,.55)
+  display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;
+  font-size:9.5px;font-weight:900;letter-spacing:.35px;text-transform:uppercase;
+  color:#fecaca;background:rgba(153,27,27,.55);border:1px solid #fca5a5
 }
 .ordinary-tag{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  padding:2px 8px;
-  border-radius:999px;
-  font-size:9.5px;
-  font-weight:800;
-  letter-spacing:.35px;
-  text-transform:uppercase;
-  color:#99f6e4;
-  background:rgba(20,184,166,.15);
-  border:1px solid rgba(45,212,191,.42)
+  display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;
+  font-size:9.5px;font-weight:900;letter-spacing:.35px;text-transform:uppercase;
+  color:var(--accent-mint);background:rgba(16,185,129,.16);border:1px solid rgba(167,243,208,.55)
 }
 .top-load-box{
-  margin-top:12px;
-  padding:10px 13px;
-  border-radius:10px;
-  background:rgba(10,19,36,.86);
-  border:1px solid rgba(248,113,113,.32);
-  color:#fecaca;
-  font-size:12px;
-  line-height:1.45
+  margin-top:13px;padding:11px 14px;border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(10,12,18,.96));
+  border:1.5px solid rgba(253,230,138,.45);color:var(--ink);font-size:12.5px;line-height:1.5
 }
-.top-load-box strong{color:#fee2e2}
-.app-ico{
-  font-size:1.25em;
-  line-height:1;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0
-}
-.appliance .pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.appliance label{font-size:9px;color:#8fa8c8;font-weight:700;display:block;margin-bottom:3px}
-.results{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.top-load-box strong{color:var(--accent-warm)}
+.app-ico{font-size:1.25em;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.appliance .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.appliance label{font-size:9.5px;color:var(--muted);font-weight:800;display:block;margin-bottom:3px}
+.results{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
 .metric{
-  padding:14px;
+  padding:16px;border-radius:14px;
+  background:linear-gradient(165deg,rgba(255,255,255,.14) 0%,#121c2a 36%,#05080e 100%);
+  border:2px solid rgba(253,230,138,.72);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 0 #1e293b,0 16px 32px rgba(0,0,0,.9);
+  transition:transform .16s ease,border-color .16s ease
+}
+.metric:hover{transform:translateY(-3px);border-color:#00e5ff}
+.metric span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.55px;font-weight:900;color:var(--accent-mint)}
+.metric strong{display:block;font-size:clamp(21px,3vw,28px);margin-top:6px;color:var(--accent-warm);font-variant-numeric:tabular-nums}
+.metric small{font-size:10.5px;color:var(--muted)}
+
+.breakdown{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  margin-top:10px;
+  font-size:13px;
+  border:1.5px solid rgba(0,229,255,.72);
   border-radius:12px;
-  background:linear-gradient(150deg,rgba(0,216,230,.15),rgba(13,24,44,.96));
-  border:1px solid rgba(0,229,255,.42);
-  box-shadow:0 0 22px rgba(0,216,230,.11)
+  overflow:hidden;
+  background-color:#040b16;
+  background-image:
+    radial-gradient(ellipse 92% 72% at 50% 50%,rgba(0,229,255,.24),rgba(2,6,14,.48) 84%),
+    var(--energy-pattern-strong);
+  background-size:100% 100%,240px 240px;
+  background-position:center,0 0;
+  background-repeat:no-repeat,repeat;
+  background-attachment:local,local;
+  box-shadow:inset 0 0 32px rgba(0,229,255,.2),0 10px 24px rgba(0,0,0,.75)
 }
-.metric span{
-  display:block;
-  font-size:10px;
-  text-transform:uppercase;
-  letter-spacing:.5px;
-  font-weight:800;
-  color:#67e8f9
-}
-.metric strong{
-  display:block;
-  font-size:clamp(20px,3vw,27px);
-  margin-top:5px;
-  color:#5eead4;
-  text-shadow:0 0 14px rgba(45,212,191,.2)
-}
-.metric small{font-size:10px;color:#94a3b8}
-.breakdown{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
 .breakdown th,.breakdown td{
-  padding:9px 8px;
-  border-bottom:1px solid #192e4b;
+  padding:10px 12px;
+  border-bottom:1px solid rgba(0,229,255,.26);
   text-align:right;
-  color:#dbeafe
+  color:var(--ink);
+  text-shadow:0 1px 3px rgba(0,0,0,.98),0 0 10px rgba(0,0,0,.92)
 }
-.breakdown th:first-child,.breakdown td:first-child{text-align:left}
+.breakdown tbody tr:last-child td{border-bottom:0}
+.breakdown th:first-child,.breakdown td:first-child{text-align:left;color:var(--ink)}
+.breakdown td:last-child{font-variant-numeric:tabular-nums;color:var(--accent-warm);font-weight:700}
 .breakdown th{
-  font-size:10px;
+  font-size:10.5px;
+  font-weight:900;
   text-transform:uppercase;
-  color:#7dd3fc;
-  background:#0a1426
+  color:var(--accent-warm);
+  background:linear-gradient(180deg,rgba(20,31,48,.97),rgba(10,16,26,.99));
+  border-bottom:1.5px solid rgba(0,229,255,.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24)
 }
-.total-row{
-  font-weight:800;
-  background:rgba(0,216,230,.12);
-  color:#a7f3d0
+.breakdown tbody td{
+  background-color:rgba(2,6,13,.64);
+  transition:background-color .15s ease
 }
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.breakdown tbody tr:hover td{
+  background-color:rgba(6,24,42,.82)
+}
+.breakdown tbody tr.total-row td,
+.breakdown tbody tr.total-row td:first-child,
+.breakdown tbody tr.total-row td:last-child{
+  font-weight:900;
+  color:var(--accent-warm)!important;
+  background-color:rgba(15,35,56,.88)!important;
+  box-shadow:inset 0 1px 0 rgba(253,230,138,.45)
+}
+
+.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:16px}
+@keyframes btnSheen{
+  0%{transform:translateX(-140%) skewX(-24deg)}
+  55%,100%{transform:translateX(260%) skewX(-24deg)}
+}
 button{
-  border:0;
-  border-radius:8px;
-  padding:10px 14px;
-  font-weight:750;
-  cursor:pointer;
-  font-size:12px;
-  transition:filter .15s ease,transform .15s ease
+  position:relative;overflow:hidden;border:0;border-radius:12px;padding:13px 19px;
+  font-weight:900;cursor:pointer;font-size:12.5px;letter-spacing:.35px;
+  transform:translateY(0) perspective(600px) rotateX(0deg);
+  transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,filter .18s ease;
+  -webkit-touch-callout:none;
+  user-select:none
 }
+button.longpress-ready{
+  outline:2px solid var(--accent-ice);
+  box-shadow:0 0 0 3px rgba(125,211,252,.35),0 14px 26px rgba(0,0,0,.9)
+}
+button:after{
+  content:"";position:absolute;top:0;left:0;width:45%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
+  transform:translateX(-140%) skewX(-24deg);pointer-events:none
+}
+button:hover:after,button:focus-visible:after{animation:btnSheen 1.1s ease}
+button:hover{transform:translateY(-4px) perspective(600px) rotateX(8deg);filter:brightness(1.07)}
+button:active{transform:translateY(3px) perspective(600px) rotateX(-2deg) scale(.98)}
 .primary{
-  background:linear-gradient(135deg,#00c8dc,#0d9488);
-  color:#041018
+  background:linear-gradient(180deg,#fef08a 0%,#f59e0b 100%);
+  color:#090c12;border:2px solid #fde68a;box-shadow:0 7px 0 #78350f,0 16px 32px rgba(0,0,0,.9)
 }
 .secondary{
-  background:#152540;
-  color:#e2e8f0;
-  border:1px solid #28456e
+  background:linear-gradient(180deg,#223044 0%,#0d141e 100%);
+  color:var(--ink);border:2px solid rgba(253,230,138,.65);box-shadow:0 6px 0 #090d14,0 14px 26px rgba(0,0,0,.9)
 }
 .amber{
-  background:linear-gradient(135deg,#f59e0b,#d97706);
-  color:#110b02
+  background:linear-gradient(180deg,#a7f3d0 0%,#10b981 100%);
+  color:#04120c;border:2px solid #d1fae5;box-shadow:0 6px 0 #064e3b,0 14px 26px rgba(0,0,0,.85)
 }
-button:hover{filter:brightness(1.08)}
 .pill{
-  padding:12px 14px;
-  margin-top:16px;
-  border-radius:10px;
-  background:rgba(245,158,11,.10);
-  border:1px solid rgba(251,191,36,.32);
-  color:#fde68a;
-  font-size:12px;
-  line-height:1.45;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px
+  padding:13px 15px;margin-top:16px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(8,12,18,.96));
+  border:2px solid rgba(167,243,208,.48);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.5;
+  display:flex;justify-content:space-between;align-items:center;gap:12px
 }
 .footer{
-  margin-top:18px;
-  padding-top:12px;
-  border-top:1px solid var(--line);
-  font-size:11px;
-  color:var(--muted);
-  line-height:1.5
+  margin-top:18px;padding:13px 15px;border:1.5px solid rgba(255,255,255,.35);border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(6,9,14,.97));
+  font-size:11.5px;color:var(--muted);line-height:1.55
 }
+.footer strong,.footer em{color:var(--accent-warm)}
 .hidden{display:none!important}
+.overlay-modal{
+  position:fixed;inset:0;z-index:9999;background:rgba(2,5,10,.88);
+  display:flex;align-items:center;justify-content:center;padding:16px
+}
+.overlay-card{
+  background:#ffffff;color:#111827;max-width:780px;width:100%;max-height:90vh;
+  overflow:auto;border-radius:12px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.65)
+}
+.overlay-card--dark{
+  background:#0b121d;color:#f3efe6;border:1.5px solid rgba(253,230,138,.65)
+}
+.overlay-card h2{margin:0 0 8px;color:#111827}
+.overlay-card table{width:100%;border-collapse:collapse;color:#111827}
+.overlay-card th,.overlay-card td{padding:8px 10px;border:1px solid #cbd5e1;text-align:left}
+.overlay-card th{background:#f1f5f9}
+.overlay-card td:last-child,.overlay-card th:last-child{text-align:right}
+.overlay-box{margin-top:14px;padding:10px;border-left:4px solid #111827;background:#f8fafc;color:#111827}
+.overlay-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.overlay-textarea{
+  width:100%;height:260px;background:#05080f;color:#f3efe6;
+  border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:10px;
+  font-family:monospace;font-size:12px
+}
+.overlay-card,
+.overlay-card p,
+.overlay-card strong,
+.overlay-card th,
+.overlay-card td{
+  color:#111827!important;
+  text-shadow:none!important;
+}
+.overlay-card th{
+  background:#f1f5f9!important;
+}
+.overlay-card td{
+  background:#ffffff!important;
+}
+.overlay-card--dark,
+.overlay-card--dark p,
+.overlay-card--dark strong,
+.overlay-card--dark th,
+.overlay-card--dark td{
+  color:#f3efe6!important;
+}
+.overlay-card--dark h2{
+  color:#fde68a!important;
+}
+.overlay-card--dark textarea{
+  background:#05080f!important;
+  color:#f3efe6!important;
+}
+@media(prefers-reduced-motion:reduce){button,button:after,.section,.appliance,.metric,.breakdown tbody td{animation:none!important;transition:none!important}}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.appliance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.results{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){body{padding:8px}.app{padding:14px}.grid,.appliance-grid{grid-template-columns:1fr}.span2,.span4{grid-column:span 1}.results{grid-template-columns:1fr 1fr}.breakdown{font-size:11px}.breakdown th,.breakdown td{padding:7px 4px}.pill{align-items:flex-start;flex-direction:column}}
-@media print{body:before,body:after{display:none}body{background:#fff;padding:0;color:#000}.outer,.app,.section,.field,.appliance,.metric,.notice,.pill{box-shadow:none;background:#fff;color:#000;border-color:#ccc}.actions,.pill button{display:none}.section{break-inside:avoid}}
+@media print{
+  @page{margin:12mm;size:A4 portrait}
+  body:before,body:after,.app:before,.app:after,.primary,.overlay-modal,.actions,.pill,.advanced-tariff,.help,.app-warn{display:none!important;animation:none!important}
+  html,body{
+    background:#fff!important;background-image:none!important;padding:0!important;margin:0!important;
+    color:#0f172a!important;font-size:10.5pt!important;line-height:1.4!important;
+    overflow:visible!important;height:auto!important
+  }
+  .outer{
+    max-width:100%!important;padding:0!important;margin:0!important;border-radius:0!important;
+    background:#fff!important;box-shadow:none!important
+  }
+  .app{
+    background:#fff!important;background-image:none!important;border:0!important;
+    border-radius:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important
+  }
+  header{
+    text-align:left!important;margin-bottom:12px!important;padding-bottom:8px!important;
+    border-bottom:2px solid #0f172a!important
+  }
+  .badge{
+    display:inline-block!important;background:#f1f5f9!important;color:#0f172a!important;
+    border:1px solid #64748b!important;box-shadow:none!important;font-size:8.5pt!important;
+    padding:2px 8px!important;margin-bottom:4px!important
+  }
+  h1{color:#0f172a!important;font-size:19pt!important;margin:2px 0!important;letter-spacing:0!important}
+  .subtitle{color:#334155!important;font-size:10pt!important}
+  .section{
+    margin-top:10px!important;padding:10px 12px!important;border:1px solid #94a3b8!important;
+    border-radius:6px!important;background:#fff!important;background-image:none!important;
+    box-shadow:none!important;break-inside:avoid!important
+  }
+  .section h2{
+    color:#0f172a!important;font-size:12pt!important;margin:0 0 6px!important;
+    border-bottom:1px solid #cbd5e1!important;padding-bottom:3px!important
+  }
+  .section-intro,.notice,.top-load-box{
+    background:#f8fafc!important;background-image:none!important;color:#1e293b!important;
+    border:1px solid #cbd5e1!important;border-left:3px solid #0f172a!important;
+    box-shadow:none!important;text-shadow:none!important;padding:7px 10px!important;
+    margin:6px 0!important;font-size:9.2pt!important
+  }
+  .section-intro strong,.section-intro em,.notice strong,.notice em,.top-load-box strong{color:#0f172a!important}
+  .section-intro a{color:#0f172a!important;border-bottom:1px solid #475569!important;text-decoration:none!important}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+  .field{
+    background:#fff!important;border:1px solid #cbd5e1!important;border-radius:5px!important;
+    padding:6px 8px!important;box-shadow:none!important;break-inside:avoid!important
+  }
+  .field label{color:#334155!important;font-size:8pt!important;margin-bottom:2px!important}
+  input,select{
+    background:#f8fafc!important;color:#0f172a!important;border:1px solid #94a3b8!important;
+    border-radius:4px!important;padding:4px 6px!important;font-size:9.5pt!important;box-shadow:none!important
+  }
+  .appliance-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .appliance,.appliance.high-load{
+    background:#fff!important;border:1px solid #cbd5e1!important;border-radius:6px!important;
+    padding:7px 8px!important;box-shadow:none!important;transform:none!important;break-inside:avoid!important
+  }
+  .appliance h3{color:#0f172a!important;font-size:9.5pt!important;text-shadow:none!important}
+  .appliance label{color:#475569!important;font-size:7.8pt!important}
+  .high-tag,.ordinary-tag{
+    background:#f1f5f9!important;color:#0f172a!important;border:1px solid #94a3b8!important;
+    font-size:7.5pt!important;padding:1px 6px!important
+  }
+  .results{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-top:10px!important}
+  .metric{
+    background:#f8fafc!important;border:1.5px solid #334155!important;border-radius:6px!important;
+    padding:9px 10px!important;box-shadow:none!important;transform:none!important;break-inside:avoid!important
+  }
+  .metric span{color:#334155!important;font-size:8pt!important}
+  .metric strong{color:#0f172a!important;font-size:14pt!important;margin-top:2px!important}
+  .metric small{color:#475569!important;font-size:8pt!important}
+  .breakdown{
+    width:100%!important;border-collapse:collapse!important;border-spacing:0!important;
+    background:#fff!important;background-image:none!important;border:1px solid #64748b!important;
+    border-radius:0!important;box-shadow:none!important;font-size:9.5pt!important
+  }
+  .breakdown tr{break-inside:avoid!important}
+  .breakdown th{
+    background:#e2e8f0!important;color:#0f172a!important;border:1px solid #64748b!important;
+    box-shadow:none!important;text-shadow:none!important;padding:6px 8px!important;font-size:8.5pt!important
+  }
+  .breakdown td,.breakdown tbody td{
+    background:#fff!important;color:#0f172a!important;border:1px solid #cbd5e1!important;
+    box-shadow:none!important;text-shadow:none!important;padding:6px 8px!important
+  }
+  .breakdown tbody tr:nth-child(even) td{background:#f8fafc!important}
+  .breakdown tbody tr.total-row td,
+  .breakdown tbody tr.total-row td:first-child,
+  .breakdown tbody tr.total-row td:last-child{
+    background:#e2e8f0!important;color:#0f172a!important;font-weight:800!important;
+    border-top:1.5px solid #0f172a!important;box-shadow:none!important
+  }
+  .footer{
+    background:#f8fafc!important;border:1px solid #94a3b8!important;color:#334155!important;
+    box-shadow:none!important;font-size:8.5pt!important;margin-top:10px!important;padding:8px 10px!important
+  }
+  .footer strong,.footer em{color:#0f172a!important}
+}
 </style>
 </head>
 <body>
 <div class="outer"><div class="app">
 <header>
- <span class="badge">Smart Energy Tools · versione 3.3</span>
+ <span class="badge">Smart Energy Tools · versione 3.5</span>
  <h1>⚡ WattAdvisor</h1>
  <p class="subtitle">Stima i consumi domestici e simula il costo della fornitura elettrica con indicazione chiara di imposte e tasse.</p>
 </header>
-<div class="notice"><strong>Trasparenza su tasse e imposte:</strong> i consumi degli apparecchi sono stime basate su potenze e abitudini medie, non misurazioni. Per impostazione predefinita è attiva la <em>Stima semplice al netto di tasse</em> (`€/kWh`, senza accise né IVA; il valore iniziale 0,2400 €/kWh è un esempio indicativo al netto di imposte da adattare al proprio contratto); se vuoi ricostruire le singole voci al netto con aggiunta esplicita di accise e IVA, seleziona <em>Calcolo dettagliato</em>. Il Canone TV resta sempre separato perché non è un costo dell'energia.</div>
+<div class="notice"><strong>Trasparenza su tasse e imposte:</strong> i consumi degli apparecchi sono stime basate su potenze e abitudini medie, non misurazioni. Per impostazione predefinita è attiva la <em>Stima semplice al netto di tasse</em> (€/kWh, senza accise né IVA; il valore iniziale 0,2400 €/kWh è un esempio indicativo al netto di imposte da adattare al proprio contratto); se vuoi ricostruire le singole voci al netto con aggiunta esplicita di accise e IVA, seleziona <em>Calcolo dettagliato</em>. Il Canone TV resta sempre separato perché non è un costo dell'energia.</div>
 
 <section class="section">
 <h2>1. Profilo dell'utenza</h2><p class="section-intro">Imposta tipo di abitazione, potenza impegnata, eventuale autoconsumo fotovoltaico e altri costi ricorrenti al netto di IVA. Lascia vuoti i campi di confronto con la bolletta finché non vuoi confrontare un dato annuo certo.</p>
@@ -377,7 +567,7 @@ button:hover{filter:brightness(1.08)}
  <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">👕</span>Lavatrice</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Cicli a settimana</label><input id="washN" type="number" min="0" value="3" step=".5"></div><div><label>kWh per ciclo</label><input id="washKwh" type="number" min="0" value=".7" step=".05"></div></div></div>
  <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🍽️</span>Lavastoviglie</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Cicli a settimana</label><input id="dishN" type="number" min="0" value="4" step=".5"></div><div><label>kWh per ciclo</label><input id="dishKwh" type="number" min="0" value=".9" step=".05"></div></div></div>
  <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🌀</span>Asciugatrice</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Cicli a settimana</label><input id="dryerN" type="number" min="0" value="2" step=".5"></div><div><label>kWh per ciclo</label><input id="dryerKwh" type="number" min="0" value="2.2" step=".1"></div></div><small class="help app-warn">Controlla sempre etichetta e abitudini reali: cicli e umidità incidono molto.</small></div>
- <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🌤️</span>Condizionatore</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Ore al giorno in stagione</label><input id="acHours" type="number" min="0" max="24" value="3" step=".5"></div><div><label>Potenza media (kW)</label><input id="acPower" type="number" min="0" value=".8" step=".1"></div><div><label>Giorni all'anno</label><input id="acDays" type="number" min="0" max="365" value="90"></div><div><label>Numero</label><input id="acN" type="number" min="0" value="1"></div></div><small class="help app-warn">Controlla sempre dati tecnici e abitudini reali (giorni, ore e gradi impostati).</small></div>
+ <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🌤️</span>Condizionatore</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Ore al giorno in stagione</label><input id="acHours" type="number" min="0" max="24" value="3" step=".5"></div><div><label>Potenza media (kW, già in kW)</label><input id="acPower" type="number" min="0" value=".8" step=".1"></div><div><label>Giorni all'anno</label><input id="acDays" type="number" min="0" max="365" value="90"></div><div><label>Numero</label><input id="acN" type="number" min="0" value="1"></div></div><small class="help app-warn">Controlla sempre dati tecnici e abitudini reali (giorni, ore e gradi impostati).</small></div>
  <div class="appliance high-load"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🔥</span>Forno elettrico</h3><span class="high-tag">⚡ Alto consumo</span></div><div class="pair"><div><label>Utilizzi a settimana</label><input id="ovenN" type="number" min="0" value="3"></div><div><label>kWh per utilizzo</label><input id="ovenKwh" type="number" min="0" value="1.2" step=".1"></div></div><small class="help app-warn">Controlla sempre potenza, preriscaldamento e abitudini reali di cottura.</small></div>
  <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">🍲</span>Microonde</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Utilizzi a settimana</label><input id="microN" type="number" min="0" value="5"></div><div><label>kWh per utilizzo</label><input id="microKwh" type="number" min="0" value=".15" step=".01"></div></div></div>
  <div class="appliance"><div class="appliance-head"><h3><span class="app-ico" aria-hidden="true">📺</span>Televisori</h3><span class="ordinary-tag">⚡ Carico ordinario</span></div><div class="pair"><div><label>Ore al giorno (per TV)</label><input id="tvHours" type="number" min="0" max="24" value="4" step=".5"></div><div><label>Potenza media (W)</label><input id="tvW" type="number" min="0" value="90"></div><div><label>Numero TV</label><input id="tvN" type="number" min="0" value="2"></div></div></div>
@@ -405,9 +595,9 @@ button:hover{filter:brightness(1.08)}
 
 <section class="section">
 <h2>3. Costo dell'energia, imposte (accise e IVA) e canone TV</h2>
-<p class="section-intro">Per impostazione predefinita parte la <strong>Stima semplice al netto di tasse</strong> (`€/kWh`, senza accise né IVA): è il modo più rapido per fare una stima iniziale. Se invece vuoi inserire le singole voci al netto con calcolo esplicito di accise (`€/kWh`) e IVA (`%`), seleziona <strong>Calcolo dettagliato</strong>.</p>
+<p class="section-intro">Per impostazione predefinita parte la <strong>Stima semplice al netto di tasse</strong> (€/kWh, senza accise né IVA): è il modo più rapido per fare una stima iniziale. Se invece vuoi inserire le singole voci al netto con calcolo esplicito di accise (€/kWh) e IVA (%), seleziona <strong>Calcolo dettagliato</strong>.</p>
 <div class="grid">
- <div class="field span2"><label for="billMode">Modalità di calcolo della spesa</label><select id="billMode"><option value="allin" selected>Stima semplice – prezzo medio al netto di tasse (€/kWh, no IVA)</option><option value="detailed">Calcolo dettagliato – voci al netto + accise e IVA</option></select><small class="help">Predefinita: stima semplice al netto di tasse (`€/kWh`). Seleziona <em>Calcolo dettagliato</em> per scomporre le voci al netto e sommare accise e IVA.</small></div>
+ <div class="field span2"><label for="billMode">Modalità di calcolo della spesa</label><select id="billMode"><option value="allin" selected>Stima semplice – prezzo medio al netto di tasse (€/kWh, no IVA)</option><option value="detailed">Calcolo dettagliato – voci al netto + accise e IVA</option></select><small class="help">Predefinita: stima semplice al netto di tasse (€/kWh). Seleziona <em>Calcolo dettagliato</em> per scomporre le voci al netto e sommare accise e IVA.</small></div>
  <div class="field span2" id="allinWrap"><label for="allinPrice">Prezzo medio stimato al netto di tasse (€/kWh, no IVA)</label><input id="allinPrice" type="number" min="0" value="0.2400" step=".0001"><small class="help">Corrispettivo unitario indicativo al netto di accise e IVA (esempio 0,2400 €/kWh): sostituiscilo con il prezzo medio al netto tasse del tuo contratto o della tua bolletta.</small></div>
  <div class="field hidden" id="vatWrap"><label for="vat">IVA applicata (%)</label><input id="vat" type="number" min="0" max="100" value="10" step=".1"><small class="help">Aliquota IVA in percentuale applicata all'imponibile (energia, quote, oneri, accise e altri costi ricorrenti).</small></div>
  <div class="field"><label for="rai">Canone TV in bolletta</label><select id="rai"><option value="90" selected>Sì, 90 € all'anno</option><option value="0">No, non è dovuto</option><option value="custom">Sì, importo diverso</option></select><small class="help">Il canone TV non è un costo dell'energia né una voce energetica tassata in bolletta: viene aggiunto separatamente.</small></div>
@@ -415,16 +605,16 @@ button:hover{filter:brightness(1.08)}
 </div>
 <details class="advanced-tariff">
  <summary>Voci della bolletta senza tasse (al netto di IVA, più accise e IVA)</summary>
- <p class="section-intro">Usa questi campi quando selezioni <strong>Calcolo dettagliato</strong>. Inserisci i corrispettivi al netto di IVA nella loro unità di misura (`€/kWh`, `€/mese`, `€/kW/mese`); accise e IVA verranno calcolate nelle righe dedicate del dettaglio.</p>
+ <p class="section-intro">Usa questi campi quando selezioni <strong>Calcolo dettagliato</strong>. Inserisci i corrispettivi al netto di IVA nella loro unità di misura (€/kWh, €/mese, €/kW/mese); accise e IVA verranno calcolate nelle righe dedicate del dettaglio.</p>
  <div class="grid">
-  <div class="field"><label for="energyPrice">Prezzo energia (€/kWh, no IVA)</label><input id="energyPrice" type="number" min="0" max="10" value="0" step=".001"><small class="help">Corrispettivo unitario su base `kWh`, al netto di IVA e accise.</small></div>
-  <div class="field"><label for="supplierFixed">Quota fissa venditore (€/mese, no IVA)</label><input id="supplierFixed" type="number" min="0" value="0" step=".1"><small class="help">Corrispettivo fisso mensile su base `€/mese`, al netto di IVA.</small></div>
-  <div class="field"><label for="networkFixed">Trasporto: quota fissa (€/mese, no IVA)</label><input id="networkFixed" type="number" min="0" value="0" step=".1"><small class="help">Quota fissa di rete/trasporto su base `€/mese`, al netto di IVA.</small></div>
-  <div class="field"><label for="networkPower">Trasporto: quota potenza (€/kW/mese, no IVA)</label><input id="networkPower" type="number" min="0" value="0" step=".01"><small class="help">Quota potenza su base `€/kW/mese` moltiplicata per i `kW` impegnati, al netto di IVA.</small></div>
-  <div class="field"><label for="networkVar">Trasporto: quota energia (€/kWh, no IVA)</label><input id="networkVar" type="number" min="0" value="0" step=".001"><small class="help">Componente variabile di rete/trasporto su base `€/kWh`, al netto di IVA.</small></div>
-  <div class="field"><label for="systemFixed">Oneri: quota fissa (€/mese, no IVA)</label><input id="systemFixed" type="number" min="0" value="0" step=".1"><small class="help">Su base `€/mese`, al netto di IVA (per domestico residente non si applica).</small></div>
-  <div class="field"><label for="systemVar">Oneri di sistema (€/kWh, no IVA)</label><input id="systemVar" type="number" min="0" value="0" step=".001"><small class="help">Oneri generali di sistema su base `€/kWh`, al netto di IVA.</small></div>
-  <div class="field"><label for="excise">Accisa (€/kWh, imposta)</label><input id="excise" type="number" min="0" value="0" step=".001"><small class="help">Imposta sul consumo su base `€/kWh`; entra nella base imponibile IVA.</small></div>
+  <div class="field"><label for="energyPrice">Prezzo energia (€/kWh, no IVA)</label><input id="energyPrice" type="number" min="0" max="10" value="0" step=".001"><small class="help">Corrispettivo unitario su base kWh, al netto di IVA e accise.</small></div>
+  <div class="field"><label for="supplierFixed">Quota fissa venditore (€/mese, no IVA)</label><input id="supplierFixed" type="number" min="0" value="0" step=".1"><small class="help">Corrispettivo fisso mensile su base €/mese, al netto di IVA.</small></div>
+  <div class="field"><label for="networkFixed">Trasporto: quota fissa (€/mese, no IVA)</label><input id="networkFixed" type="number" min="0" value="0" step=".1"><small class="help">Quota fissa di rete/trasporto su base €/mese, al netto di IVA.</small></div>
+  <div class="field"><label for="networkPower">Trasporto: quota potenza (€/kW/mese, no IVA)</label><input id="networkPower" type="number" min="0" value="0" step=".01"><small class="help">Quota potenza su base €/kW/mese moltiplicata per i kW impegnati, al netto di IVA.</small></div>
+  <div class="field"><label for="networkVar">Trasporto: quota energia (€/kWh, no IVA)</label><input id="networkVar" type="number" min="0" value="0" step=".001"><small class="help">Componente variabile di rete/trasporto su base €/kWh, al netto di IVA.</small></div>
+  <div class="field"><label for="systemFixed">Oneri: quota fissa (€/mese, no IVA)</label><input id="systemFixed" type="number" min="0" value="0" step=".1"><small class="help">Su base €/mese, al netto di IVA (per domestico residente non si applica).</small></div>
+  <div class="field"><label for="systemVar">Oneri di sistema (€/kWh, no IVA)</label><input id="systemVar" type="number" min="0" value="0" step=".001"><small class="help">Oneri generali di sistema su base €/kWh, al netto di IVA.</small></div>
+  <div class="field"><label for="excise">Accisa (€/kWh, imposta)</label><input id="excise" type="number" min="0" value="0" step=".001"><small class="help">Imposta sul consumo su base €/kWh; entra nella base imponibile IVA.</small></div>
  </div>
 </details>
 </section>
@@ -445,21 +635,48 @@ button:hover{filter:brightness(1.08)}
  <button class="secondary" type="button" id="resetBtn">Ripristina valori iniziali</button>
  <button class="secondary" type="button" id="csvBtn">Esporta riepilogo CSV</button>
 </div>
+<small class="help">Suggerimento: tieni premuto (~0,6 s) su <strong>Stampa / salva PDF</strong> o <strong>Esporta riepilogo CSV</strong> per aprire l'anteprima interna nella pagina (senza avvisi del browser).</small>
 </section>
 
 <section class="section">
 <h2>Riferimenti e criteri dei dati</h2>
 <p class="section-intro">I valori preimpostati degli apparecchi sono stime di lavoro, non consumi garantiti. Quando disponibile, sostituiscili con il dato in etichetta energetica o con una misura reale.</p>
-<div class="notice"><strong>ARERA – criteri e riferimenti 2026:</strong> ARERA non pubblica una tariffa media unica per tutti i contratti del mercato libero, ma aggiorna periodicamente le condizioni economiche di riferimento per il "cliente tipo" (3 kW, 2.000 kWh/anno) in Maggior Tutela per i clienti vulnerabili. A titolo di riferimento orientativo sulle stime ARERA 2026 (spesa annua stimata 665,38 € su 2.000 kWh/anno imposte incluse; 43,43 c€/kWh tasse incluse nel IV trimestre 2026 dal 1° ottobre 2026), ricorda che la <em>Stima semplice</em> predefinita lavora sul valore al netto di tasse inserito dall'utente (`€/kWh`, no IVA), mentre per il dettaglio fiscale completo puoi passare al <em>Calcolo dettagliato</em>.</div>
+<div class="notice"><strong>ARERA – criteri e riferimenti 2026:</strong> ARERA non pubblica una tariffa media unica per tutti i contratti del mercato libero, ma aggiorna periodicamente le condizioni economiche di riferimento per il "cliente tipo" (3 kW, 2.000 kWh/anno) in Maggior Tutela per i clienti vulnerabili. A titolo di riferimento orientativo sulle stime ARERA 2026 (spesa annua stimata 665,38 € su 2.000 kWh/anno imposte incluse; 43,43 c€/kWh tasse incluse nel IV trimestre 2026 dal 1° ottobre 2026), ricorda che la <em>Stima semplice</em> predefinita lavora sul valore al netto di tasse inserito dall'utente (€/kWh, no IVA), mentre per il dettaglio fiscale completo puoi passare al <em>Calcolo dettagliato</em>.</div>
 <div class="notice"><strong>ENEA – consumi degli apparecchi:</strong> i riferimenti ENEA includono dati tecnici, audit e prove standard; per esempio, un rapporto ENEA riporta valori annui indicativi di circa 240 kWh per un frigocongelatore da 300 litri e 420 kWh per un congelatore. Le etichette energetiche ENEA riportano invece consumi misurati in condizioni standard, che possono differire dall'uso reale.</div>
-<p class="section-intro"><strong>Fonti consultabili:</strong> <a href="https://www.arera.it/bolletta/guida-alla-lettura-delle-voci-di-spesa" target="_blank" rel="noopener">ARERA – guida alle voci di spesa</a> · <a href="https://www.arera.it/consumatori/valori-della-materia-energia-per-il-servizio-di-maggior-tutela" target="_blank" rel="noopener">ARERA – valori della materia energia</a> · <a href="https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-frigoriferi-frigocongelatori-congelatori-e-cantinette.html" target="_blank" rel="noopener">ENEA – frigoriferi e congelatori</a> · <a href="https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-lavatrici.html" target="_blank" rel="noopener">ENEA – lavatrici</a>.</p>
+<p class="section-intro"><strong>Fonti consultabili:</strong> <a href="https://www.arera.it/bolletta/guida-alla-lettura-delle-voci-di-spesa" target="_blank" rel="noopener noreferrer">ARERA – guida alle voci di spesa</a> · <a href="https://www.arera.it/consumatori/valori-della-materia-energia-per-il-servizio-di-maggior-tutela" target="_blank" rel="noopener noreferrer">ARERA – valori della materia energia</a> · <a href="https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-frigoriferi-frigocongelatori-congelatori-e-cantinette.html" target="_blank" rel="noopener noreferrer">ENEA – frigoriferi e congelatori</a> · <a href="https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-lavatrici.html" target="_blank" rel="noopener noreferrer">ENEA – lavatrici</a>.</p>
 </section>
 
 <div class="pill" id="tipPill"><div id="tipText">💡 Consiglio Smart: confronta sempre la stima con i kWh effettivamente fatturati dal contatore.</div><button class="amber" type="button" id="nextTip">Altro consiglio</button></div>
 <footer class="footer">
-<strong>Note e trasparenza.</strong> WattAdvisor 3.3 esegue tutti i calcoli nel browser: non invia dati a server e non raccoglie informazioni. Le stime degli apparecchi sono indicative e non sostituiscono una misura con wattmetro o i dati del contatore. Per impostazione predefinita la <em>Stima semplice</em> opera al netto di tasse (`€/kWh`, no accise e no IVA); per il dettaglio di accise e IVA seleziona <em>Calcolo dettagliato</em>. Il canone TV è mostrato separatamente perché non è un costo dell'energia. I dati ENEA sono riferimenti tecnici e di laboratorio, non una promessa di consumo.
+<strong>Note e trasparenza.</strong> WattAdvisor 3.5 esegue tutti i calcoli nel browser: non invia dati a server e non raccoglie informazioni. I collegamenti presenti nella sezione riferimenti puntano solo a portali istituzionali energetici (ARERA ed ENEA). Le stime degli apparecchi sono indicative e non sostituiscono una misura con wattmetro o i dati del contatore. Per impostazione predefinita la <em>Stima semplice</em> opera al netto di tasse (€/kWh, no accise e no IVA); per il dettaglio di accise e IVA seleziona <em>Calcolo dettagliato</em>. Il canone TV è mostrato separatamente perché non è un costo dell'energia. I dati ENEA sono riferimenti tecnici e di laboratorio, non una promessa di consumo.
 </footer>
 </div></div>
+
+<div id="printPreviewModal" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-label="Anteprima stampa">
+  <div class="overlay-card">
+    <h2>WattAdvisor 3.5 — Riepilogo simulazione</h2>
+    <p id="printModalKwh" style="margin:0 0 14px"></p>
+    <table><thead><tr><th>Voce</th><th>Importo annuo</th></tr></thead><tbody id="printModalBody"></tbody></table>
+    <div id="printModalComp" class="overlay-box hidden"></div>
+    <div class="overlay-actions">
+      <button type="button" id="modalPrintNow" style="padding:10px 16px;border-radius:8px;border:0;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer">Stampa / Salva PDF</button>
+      <button type="button" id="modalClosePreview" style="padding:10px 16px;border-radius:8px;border:1px solid #94a3b8;background:#fff;color:#111827;font-weight:700;cursor:pointer">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<div id="csvPreviewModal" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-label="Anteprima CSV">
+  <div class="overlay-card overlay-card--dark">
+    <h2>Anteprima CSV — WattAdvisor 3.5</h2>
+    <textarea id="csvModalArea" class="overlay-textarea" readonly></textarea>
+    <div class="overlay-actions">
+      <button type="button" id="modalCopyCsv" style="padding:10px 16px;border-radius:8px;border:0;background:#10b981;color:#04120c;font-weight:700;cursor:pointer">Copia CSV</button>
+      <button type="button" id="modalDownloadCsv" style="padding:10px 16px;border-radius:8px;border:0;background:#f59e0b;color:#111827;font-weight:700;cursor:pointer">Scarica file .csv</button>
+      <button type="button" id="modalCloseCsv" style="padding:10px 16px;border-radius:8px;border:1px solid #94a3b8;background:#0b121d;color:#f3efe6;font-weight:700;cursor:pointer">Chiudi</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -470,7 +687,7 @@ function initLocalizedInputs(){
   document.querySelectorAll('input[type="number"], input[data-num="1"]').forEach(el=>{
     if(!initialInputValues.has(el.id)){
       const rawInit=el.getAttribute("value") ?? el.value;
-      let shown=String(rawInit).trim().replace(/\./g,",").replace(/^([,])/,"0$1");
+      const shown=String(rawInit).trim().replace(/\./g,",").replace(/^([,])/,"0$1");
       initialInputValues.set(el.id,shown);
     }
     el.type="text";
@@ -504,6 +721,7 @@ const num=(id,def=0)=>{
 
 const money=v=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
 const fmt=v=>new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+
 const tips=[
 "Un frigorifero lontano da fonti di calore e con spazio per la ventilazione può lavorare in condizioni migliori.",
 "Per confrontare due lavatrici, guarda il consumo in kWh per 100 cicli e considera il programma che usi davvero.",
@@ -517,7 +735,15 @@ const tips=[
 "Verifica che la temperatura impostata su frigo e congelatore non sia più bassa del necessario.",
 "Una multipresa con interruttore permette di spegnere facilmente più dispositivi in stand-by quando non servono.",
 "Spegnere in anticipo forno o piano a induzione consente di sfruttare il calore residuo negli ultimi minuti.",
-"Confronta la stima semplice al netto di tasse con il calcolo dettagliato inserendo accise e IVA."
+"Confronta la stima semplice al netto di tasse con il calcolo dettagliato inserendo accise e IVA.",
+"Per lavatrice e lavastoviglie i programmi eco riducono il consumo termico anche se durano di più.",
+"Evita di mettere in frigo o congelatore cibi ancora bollenti: costringono il compressore a un lavoro extra.",
+"Se hai un piano a induzione, usa pentole con fondo piano e diametro adeguato alla zona di cottura.",
+"Per lo scaldabagno elettrico, valutare un timer o una temperatura moderata (circa 50–60 °C) aiuta a limitare le dispersioni.",
+"Quando usi l'asciugatrice, pulisci regolarmente il filtro lanugine e sfrutta la centrifuga della lavatrice.",
+"In estate, chiudere tapparelle o tende nelle ore più calde riduce il carico richiesto al condizionatore.",
+"Controlla le guarnizioni di frigorifero e congelatore: una chiusura non perfetta fa disperdere freddo.",
+"Se hai il fotovoltaico, concentra i cicli energivori (lavatrice, lavastoviglie, asciugatrice) nelle ore di produzione."
 ];
 let tipIndex=-1,lastRows=[],lastKwhRaw=0,tipTimer=null,tipPaused=false;
 
@@ -558,16 +784,18 @@ function applianceKwh(){
 }
 
 function updateTopLoads(items){
-  const active=items
-    .filter(x=>x[1]>0)
-    .sort((a,b)=>b[1]-a[1])
-    .slice(0,3);
+  const box=$("topLoadsSummary");
+  const active=items.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  box.textContent="";
+  const strong=document.createElement("strong");
+  strong.textContent="⚡ Maggiori utilizzatori stimati (lordi):";
+  box.appendChild(strong);
   if(active.length===0){
-    $("topLoadsSummary").innerHTML="<strong>⚡ Maggiori utilizzatori stimati (lordi):</strong> nessun apparecchio attivo con consumo maggiore di zero.";
+    box.append(" nessun apparecchio attivo con consumo maggiore di zero.");
     return;
   }
   const text=active.map(x=>`${x[0]} (${fmt(x[1])} kWh/anno)`).join(" · ");
-  $("topLoadsSummary").innerHTML=`<strong>⚡ Maggiori utilizzatori stimati (lordi):</strong> ${text} — valutare il ridimensionamento o l'uso mirato di queste voci ha spesso l'impatto maggiore sui consumi.`;
+  box.append(` ${text} — valutare il ridimensionamento o l'uso mirato di queste voci ha spesso l'impatto maggiore sui consumi.`);
 }
 
 function calc(){
@@ -604,14 +832,10 @@ function calc(){
  const unit=kwh>0?supply/kwh:0;
  $("kwhResult").textContent=fmt(kwh);
  $("billResult").textContent=money(supply);
- $("billSub").textContent=mode==="allin"
-   ?"€/anno fornitura, al netto di tasse"
-   :"€/anno fornitura, incl. accise e IVA";
+ $("billSub").textContent=mode==="allin"?"€/anno fornitura, al netto di tasse":"€/anno fornitura, incl. accise e IVA";
  $("monthlyResult").textContent=money(monthly);
  $("unitResult").textContent=unit.toLocaleString("it-IT",{minimumFractionDigits:3,maximumFractionDigits:4})+" €/kWh";
- $("unitSub").textContent=mode==="allin"
-   ?"€/kWh fornitura (no tasse), canone escluso"
-   :"€/kWh fornitura (incl. imposte), canone escluso";
+ $("unitSub").textContent=mode==="allin"?"€/kWh fornitura (no tasse), canone escluso":"€/kWh fornitura (incl. imposte), canone escluso";
  let note=mode==="allin"
    ?"Stima semplice predefinita con prezzo medio al netto di tasse (€/kWh, senza accise né IVA). Per aggiungere esplicitamente accise e IVA, seleziona 'Calcolo dettagliato'."
    :"Metodo dettagliato: le voci di spesa sono calcolate a partire dai corrispettivi al netto di IVA inseriti, aggiungendo accise e IVA sull'imponibile. Controlla che ogni voce sia inserita una sola volta.";
@@ -620,29 +844,32 @@ function calc(){
  }
  $("resultNote").textContent=note;
  const rows=[
- mode==="allin"
-   ? ["Materia energia / prezzo medio al netto di tasse (€/kWh, no IVA)",energy]
-   : ["Materia energia (no IVA)",energy],
+ mode==="allin"?["Materia energia / prezzo medio al netto di tasse (€/kWh, no IVA)",energy]:["Materia energia (no IVA)",energy],
  ["Commercializzazione e quota fissa venditore (no IVA)",supplier],
  ["Trasporto e gestione contatore (no IVA)",network],
  ["Oneri generali di sistema (no IVA)",system],
  ["Accise (imposta sui consumi)",excise],
  ["Altri costi ricorrenti (no IVA)",other],
- mode==="allin"
-   ? ["IVA (non applicata in stima semplice al netto di tasse)",vat]
-   : ["IVA ("+num("vat").toLocaleString("it-IT",{maximumFractionDigits:1})+"% sull'imponibile)",vat],
- mode==="allin"
-   ? ["Totale fornitura elettrica (al netto di tasse)",supply]
-   : ["Totale fornitura elettrica (incl. imposte)",supply],
+ mode==="allin"?["IVA (non applicata in stima semplice al netto di tasse)",vat]:["IVA ("+num("vat").toLocaleString("it-IT",{maximumFractionDigits:1})+"% sull'imponibile)",vat],
+ mode==="allin"?["Totale fornitura elettrica (al netto di tasse)",supply]:["Totale fornitura elettrica (incl. imposte)",supply],
  ["Canone TV (se dovuto, fuori fornitura energia)",rai],
- mode==="allin"
-   ? ["TOTALE COMPLESSIVO STIMATO (FORNITURA NO TASSE + CANONE)",total]
-   : ["TOTALE COMPLESSIVO STIMATO (INCL. IMPOSTE E CANONE)",total]
+ mode==="allin"?["TOTALE COMPLESSIVO STIMATO (FORNITURA NO TASSE + CANONE)",total]:["TOTALE COMPLESSIVO STIMATO (INCL. IMPOSTE E CANONE)",total]
  ];
  lastRows=rows;
- $("breakdownBody").innerHTML=rows.map((r,i)=>`<tr class="${i===7||i===9?"total-row":""}"><td>${r[0]}</td><td>${money(r[1])}</td></tr>`).join("");
+ const tbody=$("breakdownBody");
+ tbody.textContent="";
+ rows.forEach((r,i)=>{
+   const tr=document.createElement("tr");
+   if(i===7||i===9) tr.className="total-row";
+   const tdLabel=document.createElement("td");
+   tdLabel.textContent=r[0];
+   const tdVal=document.createElement("td");
+   tdVal.textContent=money(r[1]);
+   tr.append(tdLabel,tdVal);
+   tbody.appendChild(tr);
+ });
  const actualKwh=num("actualKwh"),actualBill=num("actualBill");
- let comp=[];
+ const comp=[];
  if(actualKwh>0){
    const diffKwh=kwh-actualKwh;
    const diffPct=(diffKwh/actualKwh)*100;
@@ -654,6 +881,7 @@ function calc(){
    const sign=diffBill>=0?"+":"";
    comp.push(`Spesa annua inserita (incl. tasse): ${money(actualBill)}. Scostamento rispetto alla simulazione della fornitura: ${sign}${money(diffBill)}.`);
  }
+ $("comparison").dataset.calcText=comp.join(" ");
  $("comparison").classList.toggle("hidden",comp.length===0);
  $("comparison").textContent=comp.join(" ");
 }
@@ -676,10 +904,7 @@ function startTipAutoScroll(){
   tipTimer=setInterval(()=>showTip(tipIndex+1),9000);
 }
 
-function nextTip(){
-  showTip(tipIndex+1);
-  startTipAutoScroll();
-}
+function nextTip(){showTip(tipIndex+1);startTipAutoScroll()}
 
 function reset(){
   if(!confirm("Ripristinare tutti i valori iniziali?"))return;
@@ -688,19 +913,103 @@ function reset(){
   calc();
 }
 
-function exportCSV(){
+function buildCsvText(){
  const lines=[
-  ["WattAdvisor 3.3 - Riepilogo (con indicazione imposte e canone)"],
+  ["WattAdvisor 3.5 - Riepilogo (con indicazione imposte e canone)"],
   ["Consumo stimato kWh/anno",lastKwhRaw.toFixed(2).replace(".",",")],
   ...lastRows.map(r=>[r[0],r[1].toFixed(2).replace(".",",")+" €"])
  ];
- const csv=lines.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\r\n");
+ return lines.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(";")).join("\r\n");
+}
+
+function exportCSV(){
+ const csv=buildCsvText();
  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="WattAdvisor-3.3-riepilogo.csv";a.click();URL.revokeObjectURL(a.href);
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="WattAdvisor-3.5-riepilogo.csv";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function openPrintPreviewModal(){
+  const modal=$("printPreviewModal");
+  const kwhEl=$("printModalKwh");
+  kwhEl.textContent="";
+  const strong=document.createElement("strong");
+  strong.textContent="Consumo stimato:";
+  kwhEl.append(strong,` ${fmt(lastKwhRaw)} kWh/anno`);
+  const tbody=$("printModalBody");
+  tbody.textContent="";
+  lastRows.forEach(r=>{
+    const tr=document.createElement("tr");
+    const tdLabel=document.createElement("td");
+    tdLabel.textContent=r[0];
+    const tdVal=document.createElement("td");
+    tdVal.textContent=money(r[1]);
+    tr.append(tdLabel,tdVal);
+    tbody.appendChild(tr);
+  });
+  const compText=$("comparison")?.dataset.calcText || "";
+  const compEl=$("printModalComp");
+  compEl.textContent=compText;
+  compEl.classList.toggle("hidden",!compText);
+  modal.classList.remove("hidden");
+}
+
+function openCsvPreviewModal(){
+  const modal=$("csvPreviewModal");
+  $("csvModalArea").value=buildCsvText();
+  modal.classList.remove("hidden");
+}
+
+function closeModals(){
+  $("printPreviewModal").classList.add("hidden");
+  $("csvPreviewModal").classList.add("hidden");
+}
+
+function printReport(){
+  const isTouchMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isStandaloneOrWebView=window.matchMedia("(display-mode: standalone)").matches || /FBAN|FBAV|Instagram|Line|wv|GitHub/i.test(navigator.userAgent);
+  try{
+    window.print();
+    if(isTouchMobile || isStandaloneOrWebView){
+      const el=$("comparison");
+      if(el){
+        el.classList.remove("hidden");
+        const baseText=el.dataset.calcText || "";
+        const msg="Su smartphone, tablet o app integrate la stampa può essere bloccata: apri la pagina in Safari/Chrome e usa Condividi → Stampa, oppure esporta il riepilogo CSV.";
+        el.textContent=baseText ? `${baseText} ${msg}` : msg;
+      }
+    }
+  }catch(e){
+    openPrintPreviewModal();
+  }
+}
+
+function bindLongPress(el,onShortPress,onLongPress,holdMs=550){
+  let timer=null,triggered=false;
+  const clear=()=>{clearTimeout(timer);timer=null;el.classList.remove("longpress-ready")};
+  el.addEventListener("pointerdown",e=>{
+    if(e.button!==undefined && e.button!==0) return;
+    triggered=false;
+    el.classList.add("longpress-ready");
+    timer=setTimeout(()=>{triggered=true;el.classList.remove("longpress-ready");onLongPress()},holdMs);
+  });
+  el.addEventListener("pointerup",clear);
+  el.addEventListener("pointerleave",clear);
+  el.addEventListener("pointercancel",clear);
+  el.addEventListener("contextmenu",e=>{if(triggered)e.preventDefault()});
+  el.addEventListener("click",e=>{
+    if(triggered){e.preventDefault();triggered=false;return}
+    onShortPress();
+  });
 }
 
 initLocalizedInputs();
 document.querySelectorAll("input,select").forEach(el=>{
+  if(el.id==="csvModalArea") return;
   el.addEventListener("input",calc);
   el.addEventListener("blur",()=>{
     if(el.dataset.num==="1"){
@@ -711,13 +1020,30 @@ document.querySelectorAll("input,select").forEach(el=>{
 });
 $("rai").addEventListener("change",()=>{syncConditionalFields();calc()});
 $("billMode").addEventListener("change",()=>{syncConditionalFields();calc()});
-$("printBtn").addEventListener("click",()=>window.print());
+bindLongPress($("printBtn"),printReport,openPrintPreviewModal);
 $("resetBtn").addEventListener("click",reset);
-$("csvBtn").addEventListener("click",exportCSV);
+bindLongPress($("csvBtn"),exportCSV,openCsvPreviewModal);
 $("nextTip").addEventListener("click",nextTip);
 $("tipPill").addEventListener("mouseenter",()=>{tipPaused=true;clearInterval(tipTimer)});
 $("tipPill").addEventListener("mouseleave",()=>{tipPaused=false;startTipAutoScroll()});
 document.addEventListener("visibilitychange",startTipAutoScroll);
+$("modalPrintNow").addEventListener("click",()=>window.print());
+$("modalClosePreview").addEventListener("click",closeModals);
+$("modalCloseCsv").addEventListener("click",closeModals);
+$("modalDownloadCsv").addEventListener("click",exportCSV);
+$("modalCopyCsv").addEventListener("click",()=>{
+  const ta=$("csvModalArea");
+  ta.select();
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(ta.value).catch(()=>{try{document.execCommand("copy")}catch(_){}});
+  }else{
+    try{document.execCommand("copy")}catch(_){}
+  }
+});
+document.querySelectorAll(".overlay-modal").forEach(m=>{
+  m.addEventListener("click",e=>{if(e.target===m)closeModals()});
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModals()});
 syncConditionalFields();calc();showTip(0);startTipAutoScroll();
 </script>
 </body>
