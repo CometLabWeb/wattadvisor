@@ -1,34 +1,105 @@
-# ⚡ WattAdvisor
+### WattAdvisor 3.5
 
-Applicazione web single-file (HTML, CSS e JavaScript) per stimare i consumi elettrici domestici e simulare la spesa annua e mensile della fornitura con trasparenza su imposte e canone TV.
+Rilascio allineato alla **versione 3.5** dell'applicazione *single-file* per la stima dei consumi elettrici domestici e la simulazione trasparente della bolletta.
 
-> **Versione pubblicata su GitHub:** `3.3`
+#### Cosa cambia rispetto alla 3.3
+- **Nomenclatura e integrità:** riferimenti uniformati alla versione 3.5 e file principale `WattAdvisor_3.5.html`.
+- **Contenuti:** ampliata la rotazione a **21 consigli Smart**.
+- **Stampa ed esportazione:** foglio di stile `@media print` A4, modali interne di anteprima stampa e CSV (anche tramite pressione prolungata), copia negli appunti e download `.csv` UTF-8 con BOM e separatore `;`.
+- **Sicurezza e privacy:** calcolo 100% locale nel browser, aggiornamento DOM tramite `textContent`/`createElement`, `referrer="no-referrer"` e soli collegamenti istituzionali ARERA/ENEA con `rel="noopener noreferrer"`.
 
-## Link utili
+#### Link utili
+- Sito GitHub Pages: https://cometlabweb.github.io/wattadvisor/
+- Demo / visualizzazione sicura: https://wattadvisor.pages.dev/
 
-* **Repository GitHub (codice sorgente e release):** https://github.com/CometLabWeb/wattadvisor
-* **Sito web online (Cloudflare Pages):** https://wattadvisor.pages.dev
 
-## Caratteristiche principali
+Rilascio allineato alla **versione 3.5** dell'applicazione *single-file* per la stima dei consumi elettrici domestici e la simulazione trasparente della bolletta.
 
-* **Calcolo interamente locale nel browser:** non richiede installazione né backend e non invia dati a server esterni.
-* **Modalità predefinita – Stima semplice al netto di tasse (`€/kWh`, no IVA):** stima rapida a partire da un corrispettivo unitario indicativo al netto di accise e IVA (valore iniziale di esempio `0,2400 €/kWh`, personalizzabile).
-* **Modalità opzionale – Calcolo dettagliato:** permette di inserire le singole voci al netto di IVA (`€/kWh`, `€/mese`, `€/kW/mese`), eventuali altri costi mensili, accisa (`€/kWh`) e aliquota IVA (`%`) sull'imponibile.
-* **Canone TV separato:** il canone TV non è trattato come costo dell'energia o voce energetica tassata, ma viene esposto separatamente nel dettaglio e nella media mensile (se dovuto).
-* **Lettura immediata dei carichi:** distingue gli elettrodomestici con badge **`⚡ Alto consumo`** e **`⚡ Carico ordinario`**, affiancati dal riepilogo dei principali utilizzatori stimati in kWh/anno e dall'eventuale autoconsumo fotovoltaico.
-* **Confronto con la bolletta ed esportazione:** consente di confrontare consumi e spesa stimati con i dati annuali reali, stampare/salvare in PDF, ripristinare i valori iniziali ed esportare il riepilogo in CSV (`WattAdvisor-3.3-riepilogo.csv`).
+#### Cosa cambia rispetto alla 3.3
+- **Nomenclatura e integrità:** riferimenti uniformati alla versione 3.5 e file principale `WattAdvisor_3.5.html`.
+- **Contenuti:** ampliata la rotazione a **21 consigli Smart**.
+- **Stampa ed esportazione:** foglio di stile `@media print` A4, modali interne di anteprima stampa e CSV (anche tramite pressione prolungata), copia negli appunti e download `.csv` UTF-8 con BOM e separatore `;`.
+- **Sicurezza e privacy:** calcolo 100% locale nel browser, aggiornamento DOM tramite `textContent`/`createElement`, `referrer="no-referrer"` e soli collegamenti istituzionali ARERA/ENEA con `rel="noopener noreferrer"`.
 
-## Come usarlo
+#### Link utili
+- Sito GitHub Pages: https://cometlabweb.github.io/wattadvisor/
+- Demo / visualizzazione sicura: https://wattadvisor.pages.dev/
 
-1. Visita la versione online su **Cloudflare Pages** (https://wattadvisor.pages.dev) oppure scarica/clona il repository da **GitHub** (https://github.com/CometLabWeb/wattadvisor).
-2. Se usi i file in locale, apri il file HTML in un qualsiasi browser moderno (Chrome, Edge, Firefox, Safari).
-3. Imposta profilo dell'utenza, elettrodomestici e modalità di calcolo della spesa.
 
-## Note e trasparenza
+Copia e incolla per i campi "Commit changes"
+•	Per README.md — Commit message: docs(readme): allinea README alla versione 3.5, link live, licenza MIT e changelog
+•	Per WattAdvisor_3.5.html — Commit message: feat(wattadvisor-3.5): consolida script 3.5 con 21 consigli, modali CSV/stampa e stampa A4
+---
 
-* I consumi degli apparecchi sono **stime indicative** basate su potenze e abitudini medie, non misurazioni strumentali.
-* I riferimenti e i criteri riportati nell'applicazione (come le indicazioni ARERA e i valori tecnici/di laboratorio ENEA) hanno scopo orientativo e non sostituiscono i dati contrattuali o le misure reali del contatore.
+## 🕒 Cronologia delle versioni
+Per mantenere visibile l'evoluzione del progetto anche senza consultare solo l'elenco dei commit, ogni aggiornamento rilevante viene documentato qui e accompagnato da un tag/release su GitHub:
 
-## Licenza
+* **v3.5 (versione attuale)** — Allineamento completo alla versione 3.5, 21 consigli Smart, modali interne di anteprima stampa/PDF e CSV (con supporto a pressione prolungata), export CSV con BOM UTF-8 e separatore `;`, rendering DOM con `textContent`/`createElement`, stampa A4 ottimizzata, link istituzionali ARERA/ENEA (`rel="noopener noreferrer"`) e riferimenti ai siti `https://cometlabweb.github.io/wattadvisor/` e `https://wattadvisor.pages.dev/`.
+* **v3.3** — Base di calcolo client-side, 28 voci di consumo domestico, doppia modalità tariffaria (stima semplice al netto di tasse e calcolo dettagliato) e separazione del Canone TV.
 
-Questo progetto è distribuito sotto licenza **MIT**. Consulta il file `LICENSE` nel repository per i dettagli completi.
+> Per i pacchetti e le note complete di ogni versione consulta la sezione **Releases** del repository.
+
+
+Copia e incolla da aggiungere in fondo a README.md
+# ⚡ WattAdvisor 3.5
+
+> **Smart Energy Calculator** — Ottimizza i consumi domestici e calcola la spesa annuale stimata con indicazione chiara di imposte e Canone TV.
+
+---
+
+## 🌟 Panoramica del Progetto
+**WattAdvisor 3.5** è una web app *single-file* leggera e interattiva progettata per stimare i consumi energetici dei principali elettrodomestici di casa e simulare la spesa di fornitura in base al costo dell'energia, separando imposte e Canone TV.
+
+Il progetto unisce **interfaccia scura ad alto contrasto con trama energetica dedicata**, **stampa A4 ottimizzata**, **usabilità responsive** (da smartphone a desktop) e **totale trasparenza dei dati**.
+
+---
+
+## 🔄 Novità rispetto alla versione 3.3
+* **Interfaccia e stampa:** nuovo layout scuro con regole `@media print` dedicate al formato A4.
+* **Anteprime e CSV:** modali interne per l'anteprima di stampa/PDF e del riepilogo CSV (anche tramite pressione prolungata sui pulsanti), copia negli appunti e download `.csv` con BOM UTF-8 e separatore `;`.
+* **Sicurezza e DOM:** aggiornamento delle tabelle e dei riepiloghi tramite `textContent` / `createElement`, `referrer="no-referrer"` e `rel="noopener noreferrer"` sui link esterni.
+* **Contenuti:** rotazione ampliata dei consigli Smart (21 voci) e riferimenti allineati alla versione 3.5.
+
+---
+
+## 🚀 Caratteristiche Principali
+* **Calcolo in Tempo Reale:** modifica profili, elettrodomestici e abitudini (28 voci con badge *Alto consumo* / *Carico ordinario* e input decimali in formato italiano) per vedere subito l'impatto economico annuale.
+* **Due Modalità Tariffarie:** *Stima semplice* predefinita al netto di tasse (`€/kWh`, senza accise né IVA) oppure *Calcolo dettagliato* con accise (`€/kWh`), IVA (`%`) e gestione del Canone TV separato.
+* **Consigli Smart Dinamici:** box interattivo con suggerimenti pratici per il risparmio energetico domestico.
+* **Design Adattivo (Responsive):** griglia flessibile su desktop, tablet e smartphone, con foglio di stile dedicato alla stampa.
+* **Privacy by Design (GDPR Compliant):** tutti i calcoli avvengono interamente nel browser (*client-side*); nessun dato viene inviato, salvato o tracciato su server esterni.
+
+---
+
+## 📊 Fonti e Trasparenza
+WattAdvisor 3.5 è uno strumento educativo e informativo: le stime preimpostate sono indicative e non sostituiscono i dati del contatore o una misura diretta.
+* **Aggiornamento Periodico:** le stime di consumo e i riferimenti tariffari vengono verificati in linea con le disposizioni e le pubblicazioni di **ARERA** ed **ENEA**.
+* **Collegamenti istituzionali:** [ARERA – Guida alle voci di spesa](https://www.arera.it/bolletta/guida-alla-lettura-delle-voci-di-spesa), [ARERA – Valori della materia energia](https://www.arera.it/consumatori/valori-della-materia-energia-per-il-servizio-di-maggior-tutela), [ENEA – Frigoriferi e congelatori](https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-frigoriferi-frigocongelatori-congelatori-e-cantinette.html) e [ENEA – Lavatrici](https://www.efficienzaenergetica.enea.it/servizi-per/cittadini/interventi-di-efficienza-e-risparmio-energetico-nelle-abitazioni/etichetta-energetica/etichetta-energetica-apparecchi/etichetta-energetica-per-lavatrici.html).
+
+---
+
+## 💻 Tecnologie Utilizzate
+* **HTML5 / CSS3** (variabili custom, tema scuro, modali e `@media print` A4)
+* **JavaScript Vanilla** (zero dipendenze esterne, calcolo locale, export CSV e anteprime integrate)
+
+---
+
+## 🌐 Link al Progetto
+* **Sito su GitHub (GitHub Pages):** [https://cometlabweb.github.io/wattadvisor/](https://cometlabweb.github.io/wattadvisor/)
+* **Visualizzazione sicura / Demo:** [https://wattadvisor.pages.dev/](https://wattadvisor.pages.dev/)
+* **File principale consigliato:** `WattAdvisor_3.5.html`
+
+---
+
+## 📄 Licenza
+Distribuito sotto licenza MIT. Sentiti libero di utilizzare, modificare e migliorare questo progetto!
+
+---
+
+## 🕒 Cronologia delle versioni
+Per mantenere visibile l'evoluzione del progetto anche senza consultare solo l'elenco dei commit, ogni aggiornamento rilevante viene documentato qui e accompagnato da un tag/release su GitHub:
+
+* **v3.5 (versione attuale)** — Allineamento completo alla versione 3.5, 21 consigli Smart, modali interne di anteprima stampa/PDF e CSV (con supporto a pressione prolungata), export CSV con BOM UTF-8 e separatore `;`, rendering DOM con `textContent`/`createElement`, stampa A4 ottimizzata, link istituzionali ARERA/ENEA (`rel="noopener noreferrer"`) e riferimenti ai siti `https://cometlabweb.github.io/wattadvisor/` e `https://wattadvisor.pages.dev/`.
+* **v3.3** — Base di calcolo client-side, 28 voci di consumo domestico, doppia modalità tariffaria (stima semplice al netto di tasse e calcolo dettagliato) e separazione del Canone TV.
+
+> Per i pacchetti e le note complete di ogni versione consulta la sezione **Releases** del repository.
