@@ -26,11 +26,6 @@ Rilascio allineato alla **versione 3.5** dell'applicazione *single-file* per la 
 - Demo / visualizzazione sicura: https://wattadvisor.pages.dev/
 
 
-Copia e incolla per i campi "Commit changes"
-•	Per README.md — Commit message: docs(readme): allinea README alla versione 3.5, link live, licenza MIT e changelog
-•	Per WattAdvisor_3.5.html — Commit message: feat(wattadvisor-3.5): consolida script 3.5 con 21 consigli, modali CSV/stampa e stampa A4
----
-
 ## 🕒 Cronologia delle versioni
 Per mantenere visibile l'evoluzione del progetto anche senza consultare solo l'elenco dei commit, ogni aggiornamento rilevante viene documentato qui e accompagnato da un tag/release su GitHub:
 
