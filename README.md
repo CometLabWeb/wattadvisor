@@ -34,10 +34,6 @@ Per mantenere visibile l'evoluzione del progetto anche senza consultare solo l'e
 
 > Per i pacchetti e le note complete di ogni versione consulta la sezione **Releases** del repository.
 
-
-Copia e incolla da aggiungere in fondo a README.md
-# ⚡ WattAdvisor 3.5
-
 > **Smart Energy Calculator** — Ottimizza i consumi domestici e calcola la spesa annuale stimata con indicazione chiara di imposte e Canone TV.
 
 ---
